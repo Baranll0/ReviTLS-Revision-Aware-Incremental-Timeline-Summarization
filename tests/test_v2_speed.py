@@ -165,3 +165,38 @@ def test_lexical_query_mode_makes_no_model_call() -> None:
     llm, pipe = _revision_run(single_call=True, query_mode="lexical")
     assert llm.query_calls == 0
     assert pipe.last_diagnostics["actions"]["REVISE_CONFLICT"] == 1  # type: ignore[index]
+
+
+class _WrongFirst(_Counting):
+    """Shortlist call picks a cross-date state with CORROBORATE (gate rejects it)."""
+
+    def complete_json(self, s: str, u: str) -> dict[str, Any]:
+        if "Classify the relation" in s and "Ranked candidate states" in u:
+            self.classifier_calls += 1
+            blocks = u.split("Candidate ")[1:]
+            idx = next(i for i, b in enumerate(blocks) if "target" not in b.split("Summary:")[1].splitlines()[0])
+            return {"candidate_index": idx, "action": "CORROBORATE", "revision_type": None}
+        return super().complete_json(s, u)
+
+
+def test_single_call_falls_back_to_remaining_candidates_when_gate_rejects_choice() -> None:
+    cfg = _cfg()
+    cfg.retrieval.implicit_probe = False
+    cfg.retrieval.revision_single_call = True
+    pipe = ReviTLSPipeline(cfg, llm=_Counting(), embedder=_HashEmb(), verifier_llm=_WrongFirst())
+    arts = [
+        Article(article_id="a1", topic="t", title="Plant alpha report", content="x", publish_date=date(2020, 1, 1)),
+        Article(article_id="a3", topic="t", title="Plant target report", content="x", publish_date=date(2020, 1, 3)),
+        Article(article_id="a4", topic="t", title="Correction: Plant report", content="x", publish_date=date(2020, 1, 9)),
+    ]
+    pipe.run_stream(arts, num_dates=10)
+    states = pipe.memory.all_states()
+    assert len(states) == 2  # no duplicate state opened for the correction
+    assert [s.supporting_article_ids[0] for s in states if s.status == EventStatus.REVISED] == ["a3"]
+
+
+def test_strict_probe_matches_entities_by_shared_word() -> None:
+    d = date(2020, 1, 1)
+    claim = _claim("Officials said 3400 passengers were stranded", date(2020, 1, 20), ["the Port Authority"])
+    states = [_state("a", "Officials said 579 passengers were stranded", d, ["Port Authority of Izmir"])]
+    assert _probe("strict", states, claim) is True

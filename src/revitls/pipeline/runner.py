@@ -38,6 +38,15 @@ def _parse_iso_date(raw: object) -> Optional[date]:
         return None
 
 
+def _entity_tokens(entities: list[str]) -> set[str]:
+    return {
+        tok.strip(".,:;()\"'").lower()
+        for ent in entities
+        for tok in ent.split()
+        if len(tok.strip(".,:;()\"'")) >= 4
+    }
+
+
 def _select_evidence_articles(
     seen_articles: list[Article],
     queries: list[str],
@@ -180,7 +189,11 @@ class ReviTLSPipeline:
             state_text = f"{state.canonical_summary} " + " ".join(f"{v} {k}" for k, v in state.key_facts.items())
             same_day = state.event_date == claim.event_date
             shared = claim_entities & {e.lower() for e in state.entities}
-            if strict and claim_entities and state.entities and not shared:
+            # Extracted entity strings vary ("Port Authority" vs "the Port Authority of X"),
+            # so the strict test accepts any shared word of four or more letters.
+            if strict and claim_entities and state.entities and not (
+                _entity_tokens(claim.entities) & _entity_tokens(state.entities)
+            ):
                 continue
             measure_hit = has_measure_conflict(claim_text, state_text)
             date_hit = not same_day and has_date_conflict(claim.event_date, state.event_date, rc.implicit_probe_date_gap_days)
@@ -269,6 +282,17 @@ class ReviTLSPipeline:
                 updated = self._apply_candidate_result(article, claim, shortlist[selected_idx][0], result)
                 if updated is not None:
                     return updated
+                # The gate rejected the chosen state (cross-date and not a conflict). Like the
+                # per-candidate loop, try the remaining shortlist before opening a new state.
+                for idx, (state, _score) in enumerate(shortlist):
+                    if idx == selected_idx:
+                        continue
+                    result = self.classifier.classify(claim, state)
+                    if result.action == RevisionAction.NEW_EVENT:
+                        continue
+                    updated = self._apply_candidate_result(article, claim, state, result)
+                    if updated is not None:
+                        return updated
         elif is_rev_cand:
             for state, _score in candidates[:3]:
                 result = self.classifier.classify(claim, state)
