@@ -159,7 +159,8 @@ All tables below are generated directly from [`outputs/final/heldout.json`](outp
 
 * **T17 Ablations (`tab_ablation_t17.tex`):** `Dual-Scale` (`Date-F1 = 0.457`, `AR-1 = 0.103`, `Concat-R1 = 0.416`, `1915.8s`), `w/o 14B Verifier` (`0.476 / 0.106 / 0.421`, `1525.2s`), `w/o Cross-Encoder` (`0.454 / 0.099 / 0.409`, `2078.4s`), `w/o Conditional Gate` (`0.444 / 0.099 / 0.397`, `1822.2s`), `w/o Structural Probe` (`0.489 / 0.112 / 0.427`, `1246.0s`), `w/o Tombstone Purge` (`0.507 / 0.114 / 0.370`, `1754.1s`), `Guarded Retract` & `Disable Retract` (`0.457 / 0.103 / 0.416`).
 * **State Fragmentation (`tab_frag.tex`):**
-  - `T17`: `LLM-TLS (7B)` `399` states (`mean c_k = 5.25`, `0.70/ref_date`) vs `ReviTLS (Dual-Scale)` `2,227` states (`mean c_k = 1.17`, `3.89/ref_date`).
-  - `Crisis`: `LLM-TLS (7B)` `73` states (`mean c_k = 21.54`, `0.17/ref_date`) vs `ReviTLS (Dual-Scale)` `8,093` states (`mean c_k = 1.18`, `18.95/ref_date`).
+  - `T17`: `LLM-TLS (7B)` `2,509` clusters (`mean size = 1.89`, `4.38/ref_date`) vs `ReviTLS (Dual-Scale)` `2,227` states (`mean c_k = 1.17`, `3.89/ref_date`).
+  - `Crisis`: `LLM-TLS (7B)` `7,916` clusters (`mean size = 1.75`, `18.54/ref_date`) vs `ReviTLS (Dual-Scale)` `8,093` states (`mean c_k = 1.18`, `18.95/ref_date`).
+  - Corrected 22 Dec 2026: the earlier `399` / `73` figures for LLM-TLS were its truncated timeline length, not its pre-selection cluster count.
 * **`bpoil`-Excluded `T17` ($n=8$, `tab_nobpoil.tex`):** `LLM-TLS (7B)` (`0.505 / 0.099 / 0.370`), `LLM-TLS (14B)` (`0.489 / 0.109 / 0.414`), `ReviTLS (Single-Scale)` (`0.446 / 0.102 / 0.436`), `ReviTLS (Dual-Scale)` (`0.492 / 0.109 / 0.424`).
 * **Random Transition Audit (`-Stage audit`):** **65** stratified samples exported to [`outputs/final/transition_audit_random.csv`](outputs/final/transition_audit_random.csv) (awaiting independent 2-annotator `TP`/`FP` labels + `scripts/summarize_random_audit.py`).

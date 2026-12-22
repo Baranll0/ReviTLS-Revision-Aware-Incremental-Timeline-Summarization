@@ -325,6 +325,9 @@ Table~\ref{tab:main_results} compares the systems on all $13$ topics. On T17 the
 
 Table~\ref{tab:component_ablation} isolates components on T17, Table~\ref{tab:nobpoil} excludes the development topic, and Table~\ref{tab:frag} reports fragmentation. Strict same-day routine matching splits dense streams into many low-support states, which weakens the corroboration signal in Eq.~\eqref{eq:salience_score}. The routine top-$k$ comparison of Section~\ref{subsec:schedule} was added to reduce this; Table~\ref{tab:frag} shows its effect.
 
+% NOTE(22 Dec 2026): tab_frag now counts LLM-TLS clusters before timeline truncation (T17 2,509; Crisis 7,916).
+% With that fix ReviTLS does not emit more states than LLM-TLS; only its mean support is lower (1.17 vs 1.89 on T17).
+% The sentence above and the "Fragmentation" limitation item must be reworded accordingly.
 % TODO(results): describe fragmentation numbers (states per reference date, mean c_k) for LLM-TLS vs ReviTLS on Crisis and whether top-k matching reduced it; discuss any Date-F1 deficit honestly.
 
 \subsection{Held-Out Revision Suite}

@@ -1,6 +1,7 @@
 """Typed configuration loader for ReviTLS."""
 
 from pathlib import Path
+from typing import Literal
 import yaml
 from pydantic import BaseModel, Field
 
@@ -34,9 +35,20 @@ class RetrievalConfig(BaseModel):
     implicit_probe: bool = False
     implicit_probe_sim: float = 0.70
     implicit_probe_date_gap_days: int = 7
+    # "loose" is the frozen 23 Nov 2026 probe. "strict" additionally requires a shared entity,
+    # and lets a bare date gap fire only for a near-duplicate state (implicit_probe_date_sim)
+    # when the claim has no similar state on its own date.
+    implicit_probe_mode: Literal["loose", "strict"] = "loose"
+    implicit_probe_date_sim: float = 0.85
+    # False (frozen): one verifier call per candidate state, up to three. True: one call over the shortlist.
+    revision_single_call: bool = False
+    revision_candidate_k: int = Field(default=3, ge=1)
 
 
 class VerifierConfig(BaseModel):
+    # "llm" (frozen): the verifier model writes the evidence-search queries.
+    # "lexical": queries are built from state entities and claim facts, with no model call.
+    query_mode: Literal["llm", "lexical"] = "llm"
     enable_targeted_verification: bool = True
     max_verification_questions: int = 3
     max_evidence_docs: int = 10

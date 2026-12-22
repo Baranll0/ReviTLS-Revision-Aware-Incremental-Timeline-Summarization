@@ -41,6 +41,15 @@ class TargetedVerifier:
         """Produce focused search queries to verify a disputed claim."""
         if not self.config.enable_targeted_verification:
             return []
+        if self.config.query_mode == "lexical":
+            # The queries only feed keyword matching over already-seen articles,
+            # so entity names and fact values serve without a model call.
+            queries = [
+                " ".join(state.entities),
+                " ".join(incoming.entities),
+                " ".join(f"{k} {v}" for k, v in incoming.key_facts.items()),
+            ]
+            return [q for q in queries if q.strip()][: self.config.max_verification_questions]
 
         user_prompt = (
             f"Topic: {state.topic}\n"

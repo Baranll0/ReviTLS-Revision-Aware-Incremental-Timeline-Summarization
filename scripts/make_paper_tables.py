@@ -178,9 +178,19 @@ def frag_table(summary: dict[str, Any] | None) -> str:
         for name in ("LLM-TLS (7B)", "ReviTLS (Single-Scale)", "ReviTLS (Dual-Scale)"):
             if not topics or not all(name in per_topic[t] and "n_states" in per_topic[t][name] for t in topics):
                 continue
-            n_states = sum(per_topic[t][name]["n_states"] for t in topics)
+            # LLM-TLS stores only its truncated timeline under n_states; its
+            # pre-truncation cluster count lives in diagnostics. Use that, so
+            # both systems are counted before timeline selection.
+            def _diag(t: str) -> dict[str, Any]:
+                return per_topic[t][name].get("diagnostics") or {}
+
+            if all("total_clusters" in _diag(t) for t in topics):
+                n_states = sum(_diag(t)["total_clusters"] for t in topics)
+                ck = statistics.fmean([_diag(t)["mean_cluster_size"] for t in topics])
+            else:
+                n_states = sum(per_topic[t][name]["n_states"] for t in topics)
+                ck = statistics.fmean([per_topic[t][name]["mean_corroboration"] for t in topics])
             ref_dates = sum(per_topic[t][name]["n_ref_dates"] for t in topics)
-            ck = statistics.fmean([per_topic[t][name]["mean_corroboration"] for t in topics])
             f1 = statistics.fmean([per_topic[t][name]["date_f1"] for t in topics])
             rows.append(f"{label} & {esc(name)} & {f1:.3f} & {n_states:,} & {ck:.2f} & {n_states / max(1, ref_dates):.2f} \\\\")
     if not rows:

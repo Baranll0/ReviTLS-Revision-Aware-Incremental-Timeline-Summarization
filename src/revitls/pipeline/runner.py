@@ -114,6 +114,8 @@ class ReviTLSPipeline:
         self._deferred_routine_log: dict[str, dict[str, object]] = {}
         self._forced_rev_ids: set[str] = set()
         self._probe_hits = 0
+        self._probe_measure_hits = 0
+        self._probe_date_hits = 0
         self._record_deferred_routine_log = False
         self._routine_non_top1_matches = 0
         self._routine_no_match_decisions = 0
@@ -164,15 +166,32 @@ class ReviTLSPipeline:
         if vec is None:
             vec = self.embedder.encode(claim.summary, normalize_embeddings=self.config.embedding.normalize)
         claim_text = f"{claim.summary} " + " ".join(f"{v} {k}" for k, v in claim.key_facts.items())
-        for state, score in self.memory.search(vec, reference_date=claim.event_date, entities=claim.entities):
-            if score < rc.implicit_probe_sim:
-                break
+        strict = rc.implicit_probe_mode == "strict"
+        similar = [
+            (state, score)
+            for state, score in self.memory.search(vec, reference_date=claim.event_date, entities=claim.entities)
+            if score >= rc.implicit_probe_sim
+        ]
+        claim_entities = {e.lower() for e in claim.entities}
+        # A claim that already has a similar state on its own date is an ordinary
+        # same-day report; a nearby-date neighbour is then not evidence of a date correction.
+        has_same_day_twin = any(state.event_date == claim.event_date for state, _ in similar)
+        for state, score in similar:
             state_text = f"{state.canonical_summary} " + " ".join(f"{v} {k}" for k, v in state.key_facts.items())
             same_day = state.event_date == claim.event_date
-            if has_measure_conflict(claim_text, state_text) or (
-                not same_day and has_date_conflict(claim.event_date, state.event_date, rc.implicit_probe_date_gap_days)
-            ):
+            shared = claim_entities & {e.lower() for e in state.entities}
+            if strict and claim_entities and state.entities and not shared:
+                continue
+            measure_hit = has_measure_conflict(claim_text, state_text)
+            date_hit = not same_day and has_date_conflict(claim.event_date, state.event_date, rc.implicit_probe_date_gap_days)
+            # Memory scores carry a 0.05-per-shared-entity bonus; the near-duplicate test uses the bare cosine.
+            cosine = score - 0.05 * len(shared)
+            if strict and date_hit and (has_same_day_twin or cosine < rc.implicit_probe_date_sim):
+                date_hit = False
+            if measure_hit or date_hit:
                 self._probe_hits += 1
+                self._probe_measure_hits += int(measure_hit)
+                self._probe_date_hits += int(date_hit and not measure_hit)
                 return True
         return False
 
@@ -243,7 +262,14 @@ class ReviTLSPipeline:
                     "pool_size": str(len(candidates)),
                 }
             )
-        if is_rev_cand:
+        if is_rev_cand and self.config.retrieval.revision_single_call and candidates:
+            shortlist = candidates[: self.config.retrieval.revision_candidate_k]
+            selected_idx, result = self.classifier.classify_candidates(claim, [state for state, _score in shortlist])
+            if selected_idx is not None:
+                updated = self._apply_candidate_result(article, claim, shortlist[selected_idx][0], result)
+                if updated is not None:
+                    return updated
+        elif is_rev_cand:
             for state, _score in candidates[:3]:
                 result = self.classifier.classify(claim, state)
                 if result.action == RevisionAction.NEW_EVENT:
@@ -440,6 +466,8 @@ class ReviTLSPipeline:
         self._deferred_routine_log = {}
         self._forced_rev_ids = set()
         self._probe_hits = 0
+        self._probe_measure_hits = 0
+        self._probe_date_hits = 0
         self._record_deferred_routine_log = False
         self._routine_non_top1_matches = 0
         self._routine_no_match_decisions = 0
@@ -619,6 +647,8 @@ class ReviTLSPipeline:
             "rev_top1_records": list(self._rev_top1_records),
             "rho_triggered": rho_total,
             "rho_struct_probe_hits": self._probe_hits,
+            "rho_struct_measure_hits": self._probe_measure_hits,
+            "rho_struct_date_only_hits": self._probe_date_hits,
             "rho_llm_flag": rho_llm,
             "rho_lexicon_flag": rho_lex,
             "actions": dict(self._diag_actions),
