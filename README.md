@@ -65,6 +65,56 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ---
 
+## 23.12.2026 — ReviTLS v2: RTX 5080 makinesinde çalıştırılacaklar
+
+Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. **7B/14B modellerle henüz ölçülmedi**; aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).
+
+Makinede proje kurulu değilse önce [`docs/RUN_ON_5080.md`](docs/RUN_ON_5080.md) içindeki kurulum adımlarını yapın. Komutlar proje klasöründe çalıştırılır.
+
+```powershell
+# 0) v2 dalına geç
+git fetch
+git checkout v2-hiz
+git pull
+
+# 1) Kurulum denetimi: testler + modellerle üç gerçek zincir
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage check
+
+# 2) Benzerlik eşikleri (~1 dk, LLM kullanmaz)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage calibrate
+```
+
+**Burada dur.** Tabloda `should merge` satırı 0,90'ın üstünde, `must not merge` satırı altında kalmalı. Kalmıyorsa `tune`'dan önce eşik düzeltilir.
+
+```powershell
+# 3) Eski sistem + v2 + beş ayarın her biri tek başına (~2 saat, tahmin)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage tune
+
+# 4) Sonuçları gönder
+git add outputs/v2
+git commit -m "results: v2 tune"
+git push
+```
+
+Zararlı çıkan ayarlar kapatılıp v2 kesinleştikten **sonra**, bir kez:
+
+```powershell
+# 5) İkinci tohumla raporlanacak düzeltme testi (~45 dk, tahmin)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report
+
+# 6) T17 tam korpus
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage t17
+
+# 7) Sonuçları gönder
+git add outputs/v2
+git commit -m "results: v2 report and T17"
+git push
+```
+
+- Yarıda kalan aşama aynı komutla sürdürülür; biten koşular atlanır.
+- `outputs\.llm_deterministic_cache.jsonl` varsa silmeyin, T17 aşamasını kısaltır.
+- `report` koşulduktan sonra ayar değiştirilmez. v2, 43/80 ile değil, aynı tohumdaki `frozen` koşusuyla karşılaştırılır.
+
 ## 23.11.2026 — RTX 5080 makinesinde çalıştırılacaklar
 
 Dal: `main`. Kod ve prompt'lar bu commit'ten sonra **değiştirilmemeli** (held-out suite ancak sistem dondurulmuşsa geçerli). Ayrıntı: [`docs/RUN_ON_5080.md`](docs/RUN_ON_5080.md).
