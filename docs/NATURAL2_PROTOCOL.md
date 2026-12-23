@@ -30,6 +30,8 @@
 
 **Koşu öncesi ek (24.12.2026, yine hiçbir sistem çalıştırılmadan).** Listeyi okurken üç eksik görüldü: `germany_refugees` kalıbı "half a million" ifadesini de yeni değer sayıyordu (düzeltildi), `samarra_toll` şüphelilere eklendi (şimdi 5), 3 artan toplam kontrolü eklendi (şimdi 15 kontrol). Liste bundan sonra kapalıdır. Kontrollerin 10'u adları farklı olaylardır; grafın bunları bağlaması zaten beklenmez, bu yüzden "en fazla 1 kontrol kaybı" ölçütü esas olarak 5 artan toplam için anlamlıdır.
 
+**İkinci ve son ek (24.12.2026, yine koşudan önce).** İki Florida kontrolü çıkarıldı: aynı oy farkı serisinin bir adımı `florida_margin` içinde düzeltme sayılıyor, başka bir adımını kontrol saymak çelişkiydi. `germany_refugees` şüphelilere eklendi. Son liste: 12 düzeltme (6'sı şüpheli), 13 kontrol (3'ü artan toplam). "En fazla 1 kontrol kaybı" ölçütü 3 artan toplam için anlamlıdır.
+
 ## ENTITIES çizelge testi (24.12.2026, ayrılmış konulara bakılmadan önce yazıldı)
 
 - Konular alfabetik sırada: çift sıradakiler (0, 2, ...; 23 konu) v4.2'yi geliştirmek için kullanıldı, tek sıradakiler (22 konu) ayrıldı. v4.1'in grafsız puanı daha önce 45 konunun hepsinde ölçülmüştü; v4.2 ayrılmış yarıda hiç çalıştırılmadı.

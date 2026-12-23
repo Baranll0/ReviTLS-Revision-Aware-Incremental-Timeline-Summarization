@@ -87,14 +87,27 @@ Modelsiz kısım, bu bilgisayarda (`scripts/eval_selection.py`; her referans iç
 
 | | v4.1 Date-F1 | v4.2 Date-F1 | v4.1 Align-R1 | v4.2 Align-R1 | v4.1 Concat-R1 | v4.2 Concat-R1 |
 |---|---|---|---|---|---|---|
-| **ENTITIES, ayrılmış 22 konu** | 0,189 | 0,204 (p = 0,31) | 0,046 | **0,055** (p = 0,004) | 0,386 | 0,386 |
+| **ENTITIES, ayrılmış 22 konu** | 0,189 | 0,204 (p = 0,31) | 0,046 | 0,055 (p = 0,004) | 0,386 | 0,386 |
 | Crisis, 22 referans (geliştirme) | 0,305 | 0,332 | 0,072 | 0,093 | 0,423 | 0,456 |
 | T17, 19 referans (geliştirme) | 0,552 | 0,558 | 0,134 | 0,143 | 0,467 | 0,450 |
 
-- Kanıt sayılabilecek satır ilkidir: v4.2 o konularda ayarlar donduktan sonra bir kez ölçüldü. Align-R1 artışı orada anlamlı, Date-F1 artışı değil. Sonradan yapılan tek değişiklik (cümle önceliği yalnızca uzun derlemlerde) bu satırı bayt bayt aynı bırakıyor.
+- Kanıt sayılabilecek satır ilkidir: v4.2 o konularda ayarlar donduktan sonra bir kez ölçüldü. Önceden seçilen esas ölçü Date-F1'di ve artışı **gösterilemedi** (p = 0,31). Align-R1 artışı ikincil bir bulgudur. Sonradan yapılan tek değişiklik (cümle önceliği yalnızca uzun derlemlerde) bu satırı bayt bayt aynı bırakıyor.
 - Yayımlanmış Date-F1 (LLM-TLS makalesi, Tablo 5): DATEWISE T17 0,544, Crisis 0,295, ENTITIES 0,205; LLM-TLS ENTITIES 0,242-0,254. Bizim ENTITIES satırımız 22 konu, onlarınki 47 konu; yan yana yalnızca yaklaşık okunabilir. ROUGE sayılarımız kendi uygulamamızdır, yayınlarla kıyaslanamaz.
 - `run_fast.py` tablosu konu başına tek çizelge üretir; yukarıdaki tabloyla aynı satıra yazılamaz.
 - **Başarı ölçütü (koşudan önce yazıldı).** `natural2`: protokoldeki ölçüt; 12 düzeltme olduğu için sonuç ne çıkarsa çıksın "güç yetersiz" diye verilir. `entities` ve `crisis`: Date-F1 ortalaması yerel LLM-TLS (7B)'den yüksek ve toplam süre daha kısa. Bir ölçüt tutmazsa yazılır.
+- v4.2'nin T17'de Concat-R1'i düşüktür (p = 0,02).
+- `--reference-sentences` ile Fast günde birden çok cümle yazar, LLM-TLS ve CHRONOS bir. Metin ölçütlerinde onlarla yalnızca "1 sentence" satırı karşılaştırılmalı; Date-F1 doğrudan karşılaştırılabilir.
+
+**Eski Crisis puanlarının ara düzeltmesi.** Boş referanslarda her sistem tam 0 aldığı için konu puanı, referans sayısı / dolu referans sayısı ile çarpılarak kesin düzeltilir. Çizelge uzunluğu hâlâ eski, kısa değerdir; bu yüzden asıl sonuç 5080'deki `crisis` koşusudur.
+
+| Crisis, 4 konu | Date-F1 | Concat-R1 | Align-R1 |
+|---|---|---|---|
+| v4, Fast + Z3 (günde 2 cümle) | 0,237 | 0,403 | 0,058 |
+| v4, grafsız, günde 1 cümle | 0,233 | 0,319 | 0,052 |
+| LLM-TLS (7B) | 0,187 | 0,382 | 0,062 |
+| LLM-TLS (14B) | 0,193 | 0,409 | 0,062 |
+| CHRONOS (7B) | 0,049 | 0,208 | 0,015 |
+| Eski ReviTLS (Dual-Scale) | 0,125 | 0,402 | 0,039 |
 
 ## 24.12.2026 — v4 sonuçları ve v4.1
 
