@@ -96,8 +96,14 @@ class Component:
     kinds: set[str] = field(default_factory=set)
 
 
-def conflict_edges(nodes: list[ClaimNode], vectors: np.ndarray, cfg: GraphConfig) -> list[ConflictEdge]:
-    """Typed conflict edges between similar claims. ``nodes`` must be in publication order."""
+def conflict_edges(
+    nodes: list[ClaimNode], vectors: np.ndarray, cfg: GraphConfig, near_misses: list[tuple[float, int, int, str]] | None = None
+) -> list[ConflictEdge]:
+    """Typed conflict edges between similar claims. ``nodes`` must be in publication order.
+
+    ``near_misses`` collects conflicts up to 0.15 below the similarity threshold, to judge that threshold.
+    """
+    floor = cfg.sim - 0.15 if near_misses is not None else cfg.sim
     denies = [denies_occurrence(n.text) for n in nodes]
     causes = [cause_tokens(n.text) for n in nodes]
     cued = [bool(_CORRECTION.search(n.text.lower())) for n in nodes]
@@ -106,7 +112,7 @@ def conflict_edges(nodes: list[ClaimNode], vectors: np.ndarray, cfg: GraphConfig
     edges: list[ConflictEdge] = []
     for j in range(1, len(nodes)):
         sims = vectors[:j] @ vectors[j]
-        near = np.flatnonzero((sims >= cfg.sim) & (np.abs(days[:j] - days[j]) <= cfg.window_days))
+        near = np.flatnonzero((sims >= floor) & (np.abs(days[:j] - days[j]) <= cfg.window_days))
         corrected = 0
         for i in near[np.argsort(-sims[near], kind="stable")]:
             i = int(i)
@@ -118,10 +124,13 @@ def conflict_edges(nodes: list[ClaimNode], vectors: np.ndarray, cfg: GraphConfig
                 kind = "cause"
             elif (abs(int(days[i] - days[j])) <= 1 or cued[j]) and has_measure_conflict(nodes[j].text, nodes[i].text):
                 kind = "count"
-            elif cued[j] and corrected < cfg.correction_links:
+            elif cued[j] and corrected < cfg.correction_links and sims[i] >= cfg.sim:
                 kind = "correction"
                 corrected += 1
             else:
+                continue
+            if sims[i] < cfg.sim:
+                near_misses.append((round(float(sims[i]), 3), i, j, kind))  # type: ignore[union-attr]
                 continue
             edges.append(ConflictEdge(i, j, kind, float(sims[i])))
     return edges

@@ -1,7 +1,9 @@
 """v3: conflict edges, the constraint solver and how its decision reaches the event states."""
 
+import sys
 from copy import deepcopy
 from datetime import date, timedelta
+from pathlib import Path
 from typing import Any
 
 import numpy as np
@@ -13,8 +15,9 @@ from revitls.graph.reconciler import ClaimGraphReconciler
 from revitls.graph.solver import SolverClaim, solve
 from revitls.pipeline.state_manager import EventStateManager
 from revitls.revisions.multisource import generate_multisource_suite
-from revitls.schemas import Article, EventState, EventStatus, ExtractedEvent
+from revitls.schemas import Article, EventState, EventStatus, ExtractedEvent, RevisionAction, RevisionRecord
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 pytest.importorskip("z3")
 
 
@@ -201,3 +204,58 @@ def test_multisource_suite_is_deterministic_and_self_consistent() -> None:
     for case in cases:
         text = " ".join(a.content for a in arts if a.article_id.startswith(case.case_id + "_"))
         assert all(v in text for v in case.keep + case.drop)
+
+
+def test_side_denial_quote_does_not_retract() -> None:
+    bodies = ["Users reported a dam breach in Pellam.", "The mayor did not resign after the dam breach in Pellam."]
+    reports = [{"id": 0, "occurred": True, "certainty": "unconfirmed"},
+               {"id": 1, "occurred": False, "quote": "did not resign", "certainty": "official", "statement": "No resignation."}]
+    out, _, _ = _run(bodies, reports)
+    assert [s.status for s in out] == [EventStatus.ACTIVE] * 2
+
+
+def test_date_corrected_in_phase_two_survives_a_merge() -> None:
+    arts, claims, states, mgr = _setup([OLD, NEW])
+    states[1].event_date = date(2020, 1, 5)
+    states[1].revision_history.append(RevisionRecord(
+        source_article_id="a1", action=RevisionAction.REVISE_CONFLICT, previous_summary="x", new_summary="y",
+        previous_date=date(2019, 12, 30), new_date=date(2020, 1, 5), new_status=EventStatus.REVISED, rationale=""))
+    reader = Reader([_cause(0, "a lightning strike", "reported"), _cause(1, "a worn drive belt", "official")])
+    out, _ = ClaimGraphReconciler(GraphConfig(enabled=True), reader, SameVector(), mgr).reconcile(states, arts, claims)  # type: ignore[arg-type]
+    assert [s.event_date for s in out] == [date(2020, 1, 5)]
+
+
+def test_pipeline_hook_equals_external_reconcile_and_reaches_the_timeline() -> None:
+    from run_heldout_suite import HashEmbedder, StubLLM
+
+    from revitls.config import load_config
+    from revitls.graph.reconciler import READER_SYSTEM_PROMPT
+    from revitls.pipeline.runner import ReviTLSPipeline
+
+    class LLM(StubLLM):
+        def complete_json_safe(self, system_prompt: str, user_prompt: str, default: dict[str, Any]) -> dict[str, Any]:
+            if system_prompt != READER_SYSTEM_PROMPT:
+                return dict(default)
+            return {"reports": [_cause(0, "a lightning strike", "reported"), _cause(1, "a worn drive belt", "official", NEW)]}
+
+    arts = [a.model_copy(update={"title": a.content}) for a in _setup([OLD, NEW])[0]]  # the stub extractor returns the title
+    cfg = load_config("configs/hybrid_revitls_v3.yaml")
+    cfg.retrieval.cross_encoder_model, cfg.embedding.device, cfg.graph.sim = None, "cpu", 0.0
+    v3 = ReviTLSPipeline(cfg, llm=LLM(), embedder=HashEmbedder(), verifier_llm=LLM())
+    timeline, states = v3.run_stream(arts[::-1], num_dates=100)
+    off = cfg.model_copy(deep=True)
+    off.graph.enabled = False
+    v2 = ReviTLSPipeline(off, llm=LLM(), embedder=HashEmbedder(), verifier_llm=LLM())
+    _, before = v2.run_stream(arts[::-1], num_dates=100)
+    v2.graph.cfg = cfg.graph
+    ordered, claims = v2.stream_claims
+    assert [a.article_id for a in ordered] == [c.source_article_id for c in claims]
+    outside, _ = v2.graph.reconcile(deepcopy(before), ordered, claims)
+
+    def key(s: EventState) -> tuple[Any, ...]:
+        return s.canonical_summary, s.status, s.event_date, tuple(s.supporting_article_ids)
+
+    assert "lightning" in " ".join(s.canonical_summary for s in before)
+    assert [key(s) for s in states] == [key(s) for s in outside]
+    shown = " ".join(e.summary for e in timeline)
+    assert "drive belt" in shown and "lightning" not in shown

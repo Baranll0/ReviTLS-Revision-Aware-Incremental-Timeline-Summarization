@@ -90,7 +90,7 @@ powershell -ExecutionPolicy Bypass -File scripts\run_v3_5080.ps1 -Stage all
 - **Bitince:** `git add outputs/v3`, `git commit -m "results: v3"`, `git push`.
 
 Sonuçları okurken:
-- v3, 20261224 ve 20261225 tohumlarının hatalarına bakılarak tasarlandı; "sonradan" yapılmış iyileştirme olarak raporlanmalı.
+- v3, 20261224 ve 20261225 tohumlarının hatalarına bakılarak tasarlandı; "sonradan" yapılmış iyileştirme olarak raporlanmalı. Yeni tohum bunu tam gidermez: düzeltme testinin cümle kalıpları her tohumda aynıdır ve graftaki inkâr sözcükleri bu kalıplar bilinerek yazıldı.
 - `multisource` testini çözücüyle birlikte biz yazdık. Z3'ün ne kattığını gösteren hedefli bir testtir, gerçek haber başarımı değildir.
 - Z3'ün katkısı `graph + latest / majority / weighted` satırlarıyla farkıdır; v2 ile fark grafın ve çözücünün toplam katkısıdır.
 

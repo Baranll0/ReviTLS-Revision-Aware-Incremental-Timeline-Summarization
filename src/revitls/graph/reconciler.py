@@ -71,6 +71,28 @@ def mentions(text: str, value: str) -> bool:
     return bool(want) and want <= content_tokens(text)
 
 
+def _quoted_denial(quote: str, source: str) -> bool:
+    """The quote is verbatim, negated, and the source sentence around it denies that the event happened."""
+    q, text = _norm_ws(quote), _norm_ws(source)
+    at = text.find(q) if q else -1
+    if at < 0 or not is_negated(q):
+        return False
+    start = max(text.rfind(mark, 0, at) for mark in (". ", "! ", "? ")) + 1
+    ends = [e for e in (text.find(mark, at + len(q) - 1) for mark in (". ", "! ", "? ")) if e >= 0]
+    return denies_occurrence(text[start : min(ends, default=len(text))])
+
+
+def _corrected_date(states: list[EventState]) -> date | None:
+    """A date that Phase 2 explicitly corrected, newest correction first."""
+    found = [
+        (r.timestamp, s.event_date)
+        for s in states
+        for r in s.revision_history
+        if r.action != RevisionAction.CORROBORATE and r.previous_date and r.new_date == s.event_date and r.previous_date != r.new_date
+    ]
+    return max(found, key=lambda x: x[0])[1] if found else None
+
+
 def _group_values(raw: list[str]) -> dict[str, str]:
     """Map each wording to one representative, so "cracked coolant line" equals "a cracked coolant line"."""
     rep: dict[str, str] = {}
@@ -114,7 +136,13 @@ class ClaimGraphReconciler:
         groups: list[Component] = []
         if len(nodes) > 1:
             vectors = np.vstack([self.embedder.encode(c.summary, normalize_embeddings=True) for c in claims])
-            edges = conflict_edges(nodes, vectors, self.cfg)
+            misses: list[tuple[float, int, int, str]] = []
+            edges = conflict_edges(nodes, vectors, self.cfg, misses)
+            diag["near_misses"] = len(misses)
+            diag["near_miss_examples"] = [
+                [s, kind, nodes[i].article.article_id, nodes[j].article.article_id] for s, i, j, kind in sorted(misses, reverse=True)[:40]
+            ]
+            diag["edge_sims"] = sorted(round(e.sim, 3) for e in edges)[:200]
             for e in edges:
                 diag[f"edges_{e.kind}"] += 1
             groups = components(nodes, edges, state_of, self.cfg)
@@ -170,7 +198,7 @@ class ClaimGraphReconciler:
             values: dict[str, str] = {}
             if r.get("occurred") is False:
                 quote = str(r.get("quote") or "")
-                if _norm_ws(quote) and _norm_ws(quote) in _norm_ws(source) and is_negated(quote):
+                if _quoted_denial(quote, source):
                     values[OCCURRED] = FALSE
                     quotes[rid] = quote
             else:
@@ -300,7 +328,8 @@ class ClaimGraphReconciler:
         dates: list[date] = [s.event_date for s in [target, *others] if s.event_date]
         previous, previous_date = target.canonical_summary, target.event_date
         target.canonical_summary, target.status = summary, status
-        target.event_date = min(dates, default=target.event_date)  # the incident's date, not the correction's
+        # Keep a date Phase 2 corrected; otherwise
+        target.event_date = _corrected_date([target, *others]) or min(dates, default=target.event_date)  # the incident's date, not the correction's
         for other in others:
             if other is target:
                 continue

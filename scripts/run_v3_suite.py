@@ -106,6 +106,7 @@ def main() -> None:
     ap.add_argument("--n-per-kind", type=int, default=10)
     ap.add_argument("--baseline", action="store_true", help=f"also run {LLM_TLS}")
     ap.add_argument("--gate", action="store_true", help="exit with code 3 if v3 does not beat v2 safely")
+    ap.add_argument("--require-change", action="store_true", help="fail unless the graph revised or retracted something")
     ap.add_argument("--dry-run", action="store_true", help="stub LLM + hashing embedder")
     ap.add_argument("--fresh", action="store_true", help="ignore an existing output file")
     args = ap.parse_args()
@@ -176,8 +177,14 @@ def main() -> None:
             raise SystemExit(f"{name}: the graph reader returned no usable JSON for {g['groups_unread']} of {g['groups']} groups")
         print(f"\ngraph: {g['seconds']:.0f}s, " + ", ".join(f"{k}={v}" for k, v in g.items() if k.startswith(("edges_", "groups"))), flush=True)
 
+    if args.require_change:
+        changed = sum(v for s in result["suites"].values() for k, v in s["systems"][V3]["graph"].items() if k in ("groups_revised", "groups_retracted"))
+        if not changed:
+            raise SystemExit("The graph changed no state: check the near misses and readings in " + str(args.output))
     if args.gate:
         problems = gate(result["suites"])
+        result["gate"] = {"passed": not problems, "problems": problems}
+        save()
         if problems:
             print("\nGATE FAILED - do not run the report seed:\n  " + "\n  ".join(problems))
             raise SystemExit(3)

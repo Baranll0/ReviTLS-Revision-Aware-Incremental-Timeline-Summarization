@@ -35,17 +35,20 @@ function Invoke-Stage([string]$Name) {
     switch ($Name) {
         "check" {
             & $py -c "import importlib.util, sys; sys.exit(importlib.util.find_spec('z3') is None)"
-            if ($LASTEXITCODE -ne 0) { Invoke-Py -m pip install "z3-solver>=4.13" }
+            if ($LASTEXITCODE -ne 0) {
+                & $py -m pip install "z3-solver>=4.13"
+                if ($LASTEXITCODE -ne 0) { uv pip install --python $py "z3-solver>=4.13" }
+            }
             Invoke-Py -c "import z3; print('Z3', z3.get_version_string())"
             Invoke-Py -m pytest -q
             # One incident of each kind through the real models.
-            Invoke-Py scripts\run_v3_suite.py --n-per-kind 1 --seed 1 --output outputs/dry/v3_smoke.json --fresh
+            Invoke-Py scripts\run_v3_suite.py --n-per-kind 1 --seed 1 --output outputs/v3/smoke.json --fresh --require-change
         }
         "tune" {
             Invoke-Py scripts\run_v3_suite.py --seed $TuneSeed --output outputs/v3/suite_s1.json --gate
         }
         "report" {
-            if (-not (Test-Path outputs\v3\suite_s1.json)) { throw "Run -Stage tune first." }
+            Invoke-Py -c "import json, sys; sys.exit(0 if json.load(open('outputs/v3/suite_s1.json', encoding='utf-8')).get('gate', {}).get('passed') else 'tune has not passed its gate')"
             Invoke-Py scripts\run_v3_suite.py --seed $ReportSeed --output outputs/v3/suite_s2.json --baseline
         }
         "compare" {
