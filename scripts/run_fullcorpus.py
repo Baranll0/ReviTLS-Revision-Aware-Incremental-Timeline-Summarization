@@ -29,6 +29,7 @@ from tqdm.auto import tqdm  # noqa: E402
 from revitls.baselines.chronos import ClosedDomainCHRONOSBaseline  # noqa: E402
 from revitls.baselines.llm_tls import TopicLLMTLSBaseline  # noqa: E402
 from revitls.config import ReviTLSConfig, load_config  # noqa: E402
+from revitls.evaluation.run_meta import ensure_same_run, git_commit, switch_values  # noqa: E402
 from revitls.evaluation.tls_metrics import (  # noqa: E402
     compute_align_rouge,
     compute_concat_rouge,
@@ -157,14 +158,21 @@ def main() -> None:
     data: dict[str, Any] = {"datasets": {}}
     if args.output.exists() and not args.fresh:
         data = json.loads(args.output.read_text(encoding="utf-8"))
-    data["meta"] = {
+    meta = {
         "llm": cfg_single.llm.model,
         "verifier_llm": cfg_dual.verifier_llm.model if cfg_dual.verifier_llm else None,
         "embedding": cfg_dual.embedding.model_name,
         "cross_encoder": cfg_dual.retrieval.cross_encoder_model,
         "aggregation": "mean over reference timelines (per-reference lists stored under per_ref)",
         "ar_cr_implementation": "revitls.evaluation.tls_metrics (reimplementation; not tilse)",
+        "config": args.dual_config.as_posix(),
+        "switches": switch_values(cfg_dual),
+        "git_commit": git_commit(),
     }
+    if data["datasets"]:
+        # Files written before the config was recorded came from the frozen configuration.
+        ensure_same_run({"config": "configs/hybrid_revitls.yaml", **data.get("meta", {})}, meta, args.output)
+    data["meta"] = meta
 
     tasks: list[tuple[str, Path, Path]] = []
     for ds in args.datasets:
@@ -190,6 +198,7 @@ def main() -> None:
             for llm in (llm_7b, llm_14b):
                 if hasattr(llm, "virtual_elapsed_bonus"):
                     llm.virtual_elapsed_bonus = 0.0
+                    llm.reset_stats()
             runner = factories[name]()
             t0 = time.perf_counter()
             timeline, final_states = runner.run_stream(articles, num_dates=target_l)
@@ -210,6 +219,7 @@ def main() -> None:
                     "n_revised": sum(st.status.value == "REVISED" for st in final_states),
                 }
             )
+            res["llm_stats"] = {"extractor": dict(llm_7b.stats), "verifier": dict(llm_14b.stats)}
             diag = getattr(runner, "last_diagnostics", None)
             if diag:
                 res["diagnostics"] = slim_diagnostics(diag)

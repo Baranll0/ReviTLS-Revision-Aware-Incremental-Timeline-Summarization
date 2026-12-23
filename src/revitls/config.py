@@ -12,6 +12,11 @@ class LLMConfig(BaseModel):
     model: str = "qwen2.5:7b-instruct-q4_K_M"
     temperature: float = 0.0
     max_tokens: int = 1024
+    # True: end generation where the trailing "rationale" field would start. With greedy decoding every
+    # field before it is unchanged; only the free-text explanation is lost.
+    stop_before_rationale: bool = False
+    # Concurrent extraction requests in Phase 1. Needs a matching OLLAMA_NUM_PARALLEL on the server.
+    parallel_requests: int = Field(default=1, ge=1)
 
 
 class EmbeddingConfig(BaseModel):
@@ -36,13 +41,21 @@ class RetrievalConfig(BaseModel):
     implicit_probe_sim: float = 0.70
     implicit_probe_date_gap_days: int = 7
     # "loose" is the frozen 23 Nov 2026 probe. "strict" additionally requires a shared entity,
-    # and lets a bare date gap fire only for a near-duplicate state (implicit_probe_date_sim)
-    # when the claim has no similar state on its own date.
+    # and lets a bare date gap fire only when no state on the claim's own date matches better and
+    # either the article looks back (published more than implicit_probe_lookback_days after the
+    # claimed event date) or the state is a near-duplicate (implicit_probe_date_sim).
     implicit_probe_mode: Literal["loose", "strict"] = "loose"
     implicit_probe_date_sim: float = 0.85
+    implicit_probe_lookback_days: int = Field(default=7, ge=0)
     # False (frozen): one verifier call per candidate state, up to three. True: one call over the shortlist.
     revision_single_call: bool = False
     revision_candidate_k: int = Field(default=3, ge=1)
+    # True: after a verified revision, fold duplicates of the superseded state into the corrected one.
+    # A duplicate is an ACTIVE state within sibling_date_gap_days of the superseded date whose cosine to
+    # the superseded summary is >= sibling_sim, sharing an entity word and reporting no different number.
+    merge_stale_siblings: bool = False
+    sibling_sim: float = 0.90
+    sibling_date_gap_days: int = Field(default=1, ge=0)
 
 
 class VerifierConfig(BaseModel):

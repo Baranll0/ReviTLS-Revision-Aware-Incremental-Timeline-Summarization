@@ -1,5 +1,6 @@
 """End-to-end incremental ReviTLS pipeline orchestrator."""
 
+from concurrent.futures import ThreadPoolExecutor
 from datetime import date
 import os
 import time
@@ -116,6 +117,8 @@ class ReviTLSPipeline:
         self.ranker = TimelineRanker(config.timeline)
         self._seen_articles: list[Article] = []
         self._cluster_seq = 0
+        self._merged_into: dict[str, str] = {}
+        self._siblings_merged = 0
         self._ce_reranked_calls = 0
         self._ce_top1_flips = 0
         self._ce_time_s = 0.0
@@ -182,9 +185,10 @@ class ReviTLSPipeline:
             if score >= rc.implicit_probe_sim
         ]
         claim_entities = {e.lower() for e in claim.entities}
-        # A claim that already has a similar state on its own date is an ordinary
-        # same-day report; a nearby-date neighbour is then not evidence of a date correction.
-        has_same_day_twin = any(state.event_date == claim.event_date for state, _ in similar)
+        # A claim whose best match is on its own date is an ordinary same-day report; a
+        # nearby-date neighbour is then not evidence of a date correction. A weaker same-day
+        # state (other news from the same place) must not hide a closer cross-date one.
+        same_day_score = max((score for state, score in similar if state.event_date == claim.event_date), default=-1.0)
         for state, score in similar:
             state_text = f"{state.canonical_summary} " + " ".join(f"{v} {k}" for k, v in state.key_facts.items())
             same_day = state.event_date == claim.event_date
@@ -199,8 +203,14 @@ class ReviTLSPipeline:
             date_hit = not same_day and has_date_conflict(claim.event_date, state.event_date, rc.implicit_probe_date_gap_days)
             # Memory scores carry a 0.05-per-shared-entity bonus; the near-duplicate test uses the bare cosine.
             cosine = score - 0.05 * len(shared)
-            if strict and date_hit and (has_same_day_twin or cosine < rc.implicit_probe_date_sim):
-                date_hit = False
+            # Day-of-event reports from neighbouring days are the main false trigger on real streams;
+            # a report that corrects a date is written after the fact.
+            looks_back = (
+                claim.event_date is not None
+                and (claim.publish_date - claim.event_date).days > rc.implicit_probe_lookback_days
+            )
+            if strict and date_hit:
+                date_hit = same_day_score < score and (looks_back or cosine >= rc.implicit_probe_date_sim)
             if measure_hit or date_hit:
                 self._probe_hits += 1
                 self._probe_measure_hits += int(measure_hit)
@@ -381,6 +391,13 @@ class ReviTLSPipeline:
             result.action = RevisionAction.UPDATE_PROGRESS
 
         self._diag_actions[result.action.value] = self._diag_actions.get(result.action.value, 0) + 1
+        siblings: list[EventState] = []
+        if (
+            self.config.retrieval.merge_stale_siblings
+            and result.action == RevisionAction.REVISE_CONFLICT
+            and self._is_revision_candidate(article, claim)
+        ):
+            siblings = self._stale_siblings(state)  # must run before the state is overwritten
         updated = self.state_mgr.apply_action(
             state,
             claim,
@@ -394,6 +411,11 @@ class ReviTLSPipeline:
             normalize_embeddings=self.config.embedding.normalize,
         )
         self.memory.add_or_update(updated, new_vec)
+        for sibling in siblings:
+            self.state_mgr.absorb_duplicate(updated, sibling, article.article_id)
+            self.memory.remove(sibling.cluster_id)
+            self._merged_into[sibling.cluster_id] = updated.cluster_id
+        self._siblings_merged += len(siblings)
         if self._record_deferred_routine_log and not self._is_revision_candidate(article, claim):
             self._deferred_routine_log[article.article_id] = {
                 "kind": "update",
@@ -410,6 +432,25 @@ class ReviTLSPipeline:
                 "vector_after": new_vec,
             }
         return updated
+
+    def _stale_siblings(self, state: EventState) -> list[EventState]:
+        """Active duplicates of ``state`` that would keep the superseded claim alive."""
+        rc = self.config.retrieval
+        vec = self.memory.vector(state.cluster_id)
+        if vec is None or state.event_date is None:
+            return []
+        entities = _entity_tokens(state.entities)
+        return [
+            other
+            for other in self.memory.all_states()
+            if other.cluster_id != state.cluster_id
+            and other.status == EventStatus.ACTIVE
+            and other.event_date is not None
+            and abs((other.event_date - state.event_date).days) <= rc.sibling_date_gap_days
+            and entities & _entity_tokens(other.entities)
+            and float(np.dot(vec, self.memory.vector(other.cluster_id))) >= rc.sibling_sim
+            and not has_measure_conflict(other.canonical_summary, state.canonical_summary)
+        ]
 
     def _replay_routine_transition(
         self,
@@ -437,6 +478,9 @@ class ReviTLSPipeline:
             return state
 
         cluster_id = cluster_id_map.get(old_cluster_id)
+        was_merged = cluster_id in self._merged_into
+        while cluster_id in self._merged_into:
+            cluster_id = self._merged_into[cluster_id]
         state = self.memory.get(cluster_id) if cluster_id else None
         result = record.get("result")
         if state is None or not isinstance(result, ClassificationResult):
@@ -446,11 +490,14 @@ class ReviTLSPipeline:
             cluster_id_map[old_cluster_id] = cluster_id
             state = self.state_mgr.create_state(cluster_id, article.topic, claim)
         else:
+            # A cached decision taken against a duplicate that has since been folded into a
+            # corrected state only counts as support: replaying its text would restore the old claim.
+            action = RevisionAction.CORROBORATE if was_merged else result.action
             state = self.state_mgr.apply_action(
                 state,
                 claim,
                 ClassificationResult(
-                    action=result.action,
+                    action=action,
                     revision_type=result.revision_type,
                     rationale=result.rationale,
                 ),
@@ -486,6 +533,8 @@ class ReviTLSPipeline:
         self._ce_reranked_calls = 0
         self._ce_top1_flips = 0
         self._ce_time_s = 0.0
+        self._merged_into = {}
+        self._siblings_merged = 0
         self._rev_top1_records = []
         self._deferred_routine_log = {}
         self._forced_rev_ids = set()
@@ -505,15 +554,36 @@ class ReviTLSPipeline:
         ordered = sorted(articles, key=lambda a: (a.publish_date, a.article_id))
         show_pbar = len(ordered) >= 15 and os.environ.get("REVITLS_DISABLE_INNER_TQDM") != "1"
         per_article_latencies: list[float] = []
+        phase1_extraction_s = 0.0
         phase2_reconciliation_s = 0.0
         if self.config.verifier_llm is not None and self.defer_phase2:
             # Algorithm 1 Two-Phase Schedule (Streaming Ingestion + Deferred Reconciliation):
             claims: list[ExtractedEvent] = []
-            p1_bar = tqdm(ordered, desc="  Phase 1 (7B Extract)", unit="art", leave=False, disable=not show_pbar, dynamic_ncols=True)
-            for art in p1_bar:
+
+            def timed_extract(art: Article) -> tuple[ExtractedEvent, float]:
                 t_art = time.perf_counter()
-                claims.append(self.extractor.extract(art))
-                per_article_latencies.append(time.perf_counter() - t_art)
+                return self.extractor.extract(art), time.perf_counter() - t_art
+
+            t_p1 = time.perf_counter()
+            # Extraction is independent per article; map() keeps publication order.
+            workers = self.config.llm.parallel_requests
+            pool = ThreadPoolExecutor(max_workers=workers) if workers > 1 else None
+            try:
+                for claim, latency in tqdm(
+                    pool.map(timed_extract, ordered) if pool else map(timed_extract, ordered),
+                    total=len(ordered),
+                    desc="  Phase 1 (7B Extract)",
+                    unit="art",
+                    leave=False,
+                    disable=not show_pbar,
+                    dynamic_ncols=True,
+                ):
+                    claims.append(claim)
+                    per_article_latencies.append(latency)
+            finally:
+                if pool:
+                    pool.shutdown(cancel_futures=True)
+            phase1_extraction_s = time.perf_counter() - t_p1
             rev_queue: set[str] = set()
             self._record_deferred_routine_log = True
             p2_routine = tqdm(
@@ -625,6 +695,8 @@ class ReviTLSPipeline:
         transition_records = []
         for state in states:
             for record in state.revision_history:
+                if record.action == RevisionAction.CORROBORATE:  # duplicate-merge log entry, not a transition
+                    continue
                 if record.new_status not in {EventStatus.REVISED, EventStatus.RETRACTED}:
                     continue
                 source_article = articles_by_id.get(record.source_article_id)
@@ -664,6 +736,8 @@ class ReviTLSPipeline:
             "mean_article_latency_s": round(mean_lat, 4),
             "p95_article_latency_s": round(p95_lat, 4),
             "max_article_latency_s": round(max_lat, 4),
+            "phase1_extraction_s": round(phase1_extraction_s, 4),
+            "stale_siblings_merged": self._siblings_merged,
             "phase2_reconciliation_s": round(phase2_reconciliation_s, 4),
             "ce_reranked_calls": self._ce_reranked_calls,
             "ce_top1_flips": self._ce_top1_flips,

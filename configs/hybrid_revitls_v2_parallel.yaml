@@ -1,0 +1,61 @@
+# Wall-clock test only: v2 plus four concurrent extraction requests. Start Ollama with OLLAMA_NUM_PARALLEL=4.
+# Do not use for quality comparisons: batched decoding can change individual outputs.
+# ReviTLS v2 (speed) configuration. NOT the system evaluated in the paper: that is hybrid_revitls.yaml,
+# frozen on 23 Nov 2026. This file switches on five post-hoc changes and must be scored on a fresh
+# held-out suite (new --seed), never on the original one.
+# Base configuration:
+# 1. Qwen2.5-7B extractor / routine classifier + Qwen2.5-14B conflict verifier (deferred Phase 2)
+# 2. Cross-encoder reranking (cross-encoder/ms-marco-MiniLM-L-6-v2) + lexical overlap
+# 3. Conditional dual-horizon gate: same-day for routine claims, 90 days for revision candidates
+# 4. Structural revision probe (rho_struct) for cue-free numeric/date corrections
+# 5. Date-deduplicated milestone selection with the salience score of Eq. (6)
+
+llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  model: "qwen2.5:7b-instruct-q4_K_M"
+  temperature: 0.0
+  max_tokens: 1024
+  parallel_requests: 4
+
+verifier_llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  model: "qwen2.5:14b-instruct-q4_K_M"
+  temperature: 0.0
+  max_tokens: 1024
+  stop_before_rationale: true     # skip the unused free-text explanation (decisions are generated before it)
+
+embedding:
+  model_name: "BAAI/bge-base-en-v1.5"
+  device: "cuda"
+  normalize: true
+
+retrieval:
+  top_k_clusters: 10
+  routine_candidate_k: 3
+  allow_cross_date: true
+  max_date_window_days: 90
+  similarity_threshold: 0.45
+  strict_temporal_gate: true
+  cross_encoder_model: "cross-encoder/ms-marco-MiniLM-L-6-v2"
+  implicit_probe: true
+  implicit_probe_mode: "strict"   # shared entity required; bare date gap only for look-back reports or near-duplicates
+  implicit_probe_date_sim: 0.85
+  implicit_probe_lookback_days: 7
+  revision_single_call: true      # one 14B call over the shortlist instead of up to three
+  revision_candidate_k: 3
+  merge_stale_siblings: true      # fold duplicates of a superseded state into the corrected one
+  sibling_sim: 0.90
+  sibling_date_gap_days: 1
+
+verifier:
+  query_mode: "lexical"           # evidence queries from entities/facts, no 14B call
+  enable_targeted_verification: true
+  max_verification_questions: 3
+  max_evidence_docs: 10
+
+timeline:
+  default_num_dates: 20
+  exclude_retracted: true
+  deduplicate_dates: true

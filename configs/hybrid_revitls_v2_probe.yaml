@@ -37,6 +37,7 @@ retrieval:
   implicit_probe: true
   implicit_probe_mode: "strict"
   implicit_probe_date_sim: 0.85
+  implicit_probe_lookback_days: 7
 
 verifier:
   enable_targeted_verification: true

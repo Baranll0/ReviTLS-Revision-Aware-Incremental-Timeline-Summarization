@@ -86,6 +86,25 @@ class EventStateManager:
             last_updated=event.publish_date,
         )
 
+    def absorb_duplicate(self, target: EventState, duplicate: EventState, source_article_id: str) -> None:
+        """Fold a duplicate of the superseded claim into its corrected state, keeping a log entry."""
+        known = set(target.supporting_article_ids)
+        target.supporting_article_ids += [a for a in duplicate.supporting_article_ids if a not in known]
+        target.corroboration_count += duplicate.corroboration_count
+        target.last_updated = max(target.last_updated, duplicate.last_updated)
+        target.revision_history.append(
+            RevisionRecord(
+                source_article_id=source_article_id,
+                action=RevisionAction.CORROBORATE,
+                previous_summary=duplicate.canonical_summary,
+                new_summary=target.canonical_summary,
+                previous_date=duplicate.event_date,
+                new_date=target.event_date,
+                new_status=target.status,
+                rationale=f"Merged duplicate state {duplicate.cluster_id} that still carried the superseded claim.",
+            )
+        )
+
     def apply_action(
         self,
         state: EventState,

@@ -1,0 +1,76 @@
+# ReviTLS v2 evaluation on the RTX 5080 machine. Never writes to outputs\final (the frozen paper results).
+#
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage check
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage calibrate  # embedder only, about a minute
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage tune       # seed 1: frozen, v2, one run per switch
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report     # seed 2: only after v2 is final
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage t17
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage parallel   # wall-clock only; see docs\RUN_V2_ON_5080.md
+#
+# Every stage is resumable. Thresholds may be changed between tune and report, never after report.
+
+param(
+    [Parameter(Mandatory = $true)]
+    [ValidateSet("check", "calibrate", "tune", "report", "t17", "parallel")]
+    [string]$Stage
+)
+
+$ErrorActionPreference = "Stop"
+$TuneSeed = 20261224
+$ReportSeed = 20261225
+$py = ".\.venv\Scripts\python.exe"
+if (-not (Test-Path $py)) { throw "Create the venv first (see docs/RUN_ON_5080.md)." }
+New-Item -ItemType Directory -Force outputs\v2 | Out-Null
+$env:REVITLS_DISABLE_INNER_TQDM = "0"
+
+function Invoke-Py {
+    & $py @args
+    if ($LASTEXITCODE -ne 0) { throw "Failed with exit code ${LASTEXITCODE}: python $args" }
+}
+
+function Assert-CleanCode {
+    $dirty = git status --porcelain -- src scripts configs
+    if ($dirty) { throw "Commit code and config changes first, so each result records the exact code:`n$dirty" }
+}
+
+function Invoke-Heldout([string]$Tag, [int]$Seed, [string]$Name, [string]$Systems = "ReviTLS (full)") {
+    $config = if ($Name -eq "frozen") { "configs/hybrid_revitls.yaml" } else { "configs/hybrid_revitls_$Name.yaml" }
+    Invoke-Py scripts\run_heldout_suite.py --config $config --seed $Seed --systems $Systems --output "outputs/v2/heldout_${Tag}_$Name.json"
+}
+
+switch ($Stage) {
+    "check" {
+        Invoke-Py -m pytest -q
+        ollama list
+        foreach ($name in "hybrid_revitls", "hybrid_revitls_v2") {
+            Invoke-Py scripts\run_heldout_suite.py --dry-run --limit-cases 12 --config "configs/$name.yaml" --output "outputs/dry/$name.json" --fresh
+        }
+        # Three real chains through v2: proves the models, the stop sequence and the JSON handling work.
+        Invoke-Py scripts\run_heldout_suite.py --limit-cases 3 --config configs/hybrid_revitls_v2.yaml --systems "ReviTLS (full)" --output outputs/dry/v2_real.json --fresh
+        Write-Host "Check OK" -ForegroundColor Green
+    }
+    "calibrate" {
+        Invoke-Py scripts\calibrate_similarity.py --seed $TuneSeed
+    }
+    "tune" {
+        Assert-CleanCode
+        $names = "frozen", "v2", "v2_siblings", "v2_probe", "v2_single", "v2_lexical", "v2_norationale"
+        foreach ($name in $names) { Invoke-Heldout "s1" $TuneSeed $name }
+        Invoke-Py scripts\compare_heldout.py @($names | ForEach-Object { "outputs/v2/heldout_s1_$_.json" })
+    }
+    "report" {
+        Assert-CleanCode
+        Invoke-Heldout "s2" $ReportSeed "frozen" "ReviTLS (full),LLM-TLS (7B),LLM-TLS + 90d + latest + 14B"
+        Invoke-Heldout "s2" $ReportSeed "v2"
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s2_frozen.json outputs/v2/heldout_s2_v2.json
+    }
+    "t17" {
+        Assert-CleanCode
+        Invoke-Py scripts\run_fullcorpus.py --datasets t17 --dual-config configs/hybrid_revitls_v2.yaml --systems "ReviTLS (Dual-Scale)" --output outputs/v2/t17_v2.json
+    }
+    "parallel" {
+        Assert-CleanCode
+        Invoke-Heldout "s1" $TuneSeed "v2_parallel"
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s1_v2.json outputs/v2/heldout_s1_v2_parallel.json
+    }
+}

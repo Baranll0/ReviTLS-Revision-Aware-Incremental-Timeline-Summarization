@@ -29,6 +29,7 @@ from revitls.evaluation.revision_metrics import (  # noqa: E402
     evaluate_revision_states,
     evaluate_revision_timeline,
 )
+from revitls.evaluation.run_meta import ensure_same_run, git_commit, switch_values  # noqa: E402
 from revitls.evaluation.stats import exact_mcnemar_p, holm_adjust, paired_bootstrap_diff, wilson_ci  # noqa: E402
 from revitls.pipeline.runner import ReviTLSPipeline  # noqa: E402
 from revitls.revisions.heldout import HeldoutSpec, generate_heldout_suite  # noqa: E402
@@ -154,7 +155,7 @@ def run(args: argparse.Namespace) -> None:
     result: dict[str, Any] = {}
     if out_path.exists() and not args.fresh:
         result = json.loads(out_path.read_text(encoding="utf-8"))
-    result["meta"] = {
+    meta = {
         "suite": "heldout_v1",
         "seed": args.seed,
         "n_per_cell": args.n_per_cell,
@@ -166,13 +167,21 @@ def run(args: argparse.Namespace) -> None:
         "dry_run": args.dry_run,
         "llm": cfg_dual.llm.model,
         "verifier_llm": cfg_dual.verifier_llm.model if cfg_dual.verifier_llm else None,
+        "switches": switch_values(cfg_dual),
+        "git_commit": git_commit(),
     }
+    if result.get("systems"):
+        ensure_same_run(result.get("meta", {}), meta, out_path)
+    result["meta"] = meta
     systems_out: dict[str, Any] = result.setdefault("systems", {})
 
     wanted = set(args.systems.split(",")) if args.systems else None
     for name, factory in build_systems(cfg_dual, llm_7b, llm_14b, embedder):
         if (wanted and name not in wanted) or name in systems_out:
             continue
+        for llm in (llm_7b, llm_14b):
+            if hasattr(llm, "reset_stats"):
+                llm.reset_stats()
         t0 = time.perf_counter()
         runner = factory()
         timeline, states = runner.run_stream(list(articles), num_dates=10**6)
@@ -186,12 +195,15 @@ def run(args: argparse.Namespace) -> None:
             "timeline_metrics": evaluate_revision_timeline(timeline, cases),
             "summary": summarize(per_case),
             "per_case": per_case,
+            "llm_stats": {"extractor": getattr(llm_7b, "stats", None), "verifier": getattr(llm_14b, "stats", None)},
             "diagnostics": {
                 k: diag.get(k)
                 for k in (
                     "actions", "rho_triggered", "rho_llm_flag", "rho_lexicon_flag", "retracted_count", "revised_count",
                     "retraction_quotes_validated", "retraction_labels_rejected_without_verbatim_evidence",
                     "routine_non_top1_matches", "routine_no_match_decisions",
+                    "rho_struct_probe_hits", "rho_struct_measure_hits", "rho_struct_date_only_hits",
+                    "stale_siblings_merged", "phase1_extraction_s", "phase2_reconciliation_s", "ce_time_s",
                 )
             },
         }

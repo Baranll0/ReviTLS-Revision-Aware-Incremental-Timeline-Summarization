@@ -26,6 +26,13 @@ class EventMemory:
     def get(self, cluster_id: str) -> Optional[EventState]:
         return self._states.get(cluster_id)
 
+    def vector(self, cluster_id: str) -> Optional[np.ndarray]:
+        return self._vectors.get(cluster_id)
+
+    def remove(self, cluster_id: str) -> None:
+        self._states.pop(cluster_id, None)
+        self._vectors.pop(cluster_id, None)
+
     def all_states(self) -> list[EventState]:
         return list(self._states.values())
 
