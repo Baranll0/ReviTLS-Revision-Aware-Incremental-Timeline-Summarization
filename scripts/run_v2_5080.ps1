@@ -3,7 +3,8 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage check
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage calibrate  # embedder only, about a minute
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage tune       # seed 1: frozen, v2, one run per switch
-#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report     # seed 2: only after v2 is final
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage confirm    # seed 1: the final three-switch v2, once
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report     # seed 2: only after confirm passed
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage t17
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage parallel   # wall-clock only; see docs\RUN_V2_ON_5080.md
 #
@@ -11,7 +12,7 @@
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("check", "calibrate", "tune", "report", "t17", "parallel")]
+    [ValidateSet("check", "calibrate", "tune", "confirm", "report", "t17", "parallel")]
     [string]$Stage
 )
 
@@ -42,11 +43,11 @@ switch ($Stage) {
     "check" {
         Invoke-Py -m pytest -q
         ollama list
-        foreach ($name in "hybrid_revitls", "hybrid_revitls_v2") {
+        foreach ($name in "hybrid_revitls", "hybrid_revitls_v2_final") {
             Invoke-Py scripts\run_heldout_suite.py --dry-run --limit-cases 12 --config "configs/$name.yaml" --output "outputs/dry/$name.json" --fresh
         }
         # Three real chains through v2: proves the models, the stop sequence and the JSON handling work.
-        Invoke-Py scripts\run_heldout_suite.py --limit-cases 3 --config configs/hybrid_revitls_v2.yaml --systems "ReviTLS (full)" --output outputs/dry/v2_real.json --fresh
+        Invoke-Py scripts\run_heldout_suite.py --limit-cases 3 --config configs/hybrid_revitls_v2_final.yaml --systems "ReviTLS (full)" --output outputs/dry/v2_final_real.json --fresh
         Write-Host "Check OK" -ForegroundColor Green
     }
     "calibrate" {
@@ -58,19 +59,25 @@ switch ($Stage) {
         foreach ($name in $names) { Invoke-Heldout "s1" $TuneSeed $name }
         Invoke-Py scripts\compare_heldout.py @($names | ForEach-Object { "outputs/v2/heldout_s1_$_.json" })
     }
+    "confirm" {
+        Assert-CleanCode
+        Invoke-Heldout "s1" $TuneSeed "v2_final"
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s1_frozen.json outputs/v2/heldout_s1_v2_siblings.json outputs/v2/heldout_s1_v2_final.json
+    }
     "report" {
         Assert-CleanCode
+        if (-not (Test-Path outputs\v2\heldout_s1_v2_final.json)) { throw "Run -Stage confirm first." }
         Invoke-Heldout "s2" $ReportSeed "frozen" "ReviTLS (full),LLM-TLS (7B),LLM-TLS + 90d + latest + 14B"
-        Invoke-Heldout "s2" $ReportSeed "v2"
-        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s2_frozen.json outputs/v2/heldout_s2_v2.json
+        Invoke-Heldout "s2" $ReportSeed "v2_final"
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s2_frozen.json outputs/v2/heldout_s2_v2_final.json
     }
     "t17" {
         Assert-CleanCode
-        Invoke-Py scripts\run_fullcorpus.py --datasets t17 --dual-config configs/hybrid_revitls_v2.yaml --systems "ReviTLS (Dual-Scale)" --output outputs/v2/t17_v2.json
+        Invoke-Py scripts\run_fullcorpus.py --datasets t17 --dual-config configs/hybrid_revitls_v2_final.yaml --systems "ReviTLS (Dual-Scale)" --output outputs/v2/t17_v2_final.json
     }
     "parallel" {
         Assert-CleanCode
         Invoke-Heldout "s1" $TuneSeed "v2_parallel"
-        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s1_v2.json outputs/v2/heldout_s1_v2_parallel.json
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_s1_v2_final.json outputs/v2/heldout_s1_v2_parallel.json
     }
 }

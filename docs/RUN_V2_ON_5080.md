@@ -11,7 +11,23 @@ klasörüne dokunmaz; bütün çıktılar `outputs/v2` altına yazılır.
 | Gerekçesiz karar | 14B karar alanlarından sonra durur | `_v2_norationale` |
 | Kardeş birleştirme | Eski bilgiyi taşıyan kopyayı düzeltilmiş duruma katar | `_v2_siblings` |
 
-## Adımlar
+## Durum (23.12.2026)
+
+`check`, `calibrate` ve `tune` koşuldu. Kesinleşen sürüm `configs/hybrid_revitls_v2_final.yaml`: **kardeş birleştirme +
+modelsiz sorgu + gerekçesiz karar**. Tek çağrı 9 tarih düzeltmesi kaybettirdiği için, sıkı sonda 110 vakanın hiçbirini
+değiştirmediği için çıkarıldı. `hybrid_revitls_v2.yaml` beş ayarın birlikte olduğu eski denemedir, `tune` kaydı için duruyor.
+
+Sıradaki: `confirm`, sonra `report` ve `t17`.
+
+```powershell
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage confirm
+```
+
+Üçlü birlikte hiç koşulmadığı için `confirm` onu tune tohumunda bir kez dener (yaklaşık 15 dakika). Negatifler 30/30 ve
+pozitifler en az 53/80 ise `report`a geçin; değilse durun, ayarlara yeniden bakılacak.
+
+## Adımlar (baştan kurulum için)
 
 ```powershell
 git fetch
@@ -23,9 +39,9 @@ powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage tune
 
 1. `calibrate` tablosunda "should merge" satırı `sibling_sim` üstünde, "must not merge" satırı altında kalmalı. Kalmıyorsa
    eşiği `configs/hybrid_revitls_v2*.yaml` içinde değiştirip commit edin, sonra `tune` koşun.
-2. `tune` yedi koşudur. Eski koşuda bir ReviTLS koşusu yaklaşık 17 dakika sürdü, yani toplam yaklaşık 2 saat. Zararlı çıkan
-   ayarı `hybrid_revitls_v2.yaml` ve `hybrid_revitls_v2_parallel.yaml` içinde kapatıp commit edin.
-3. v2 kesinleşince `-Stage report` (ikinci tohum, bir kez; yaklaşık 45 dakika) ve `-Stage t17` koşun. Bundan sonra ayar değiştirmeyin.
+2. `tune` yedi koşudur, 23.12.2026'da yaklaşık 2 saat sürdü.
+3. `confirm` geçince `-Stage report` (ikinci tohum, bir kez; yaklaşık 45 dakika) ve `-Stage t17` koşun. Bundan sonra ayar
+   değiştirmeyin.
 
 Ayar dosyası değiştikten sonra aynı çıktı dosyasıyla devam edilmek istenirse betik durur; eski dosyayı silin ya da taşıyın.
 

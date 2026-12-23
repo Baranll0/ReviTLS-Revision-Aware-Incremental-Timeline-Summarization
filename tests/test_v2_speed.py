@@ -357,7 +357,8 @@ def test_each_v2_config_changes_only_its_own_switch() -> None:
         "v2_siblings": {"merge_stale_siblings"}, "v2_norationale": {"verifier_stop_before_rationale"},
     }
     expected["v2"] = set().union(*expected.values())
-    expected["v2_parallel"] = expected["v2"] | {"parallel_requests"}
+    expected["v2_final"] = {"query_mode", "merge_stale_siblings", "verifier_stop_before_rationale"}
+    expected["v2_parallel"] = expected["v2_final"] | {"parallel_requests"}
     for name, changed in expected.items():
         values = switch_values(load_config(configs / f"hybrid_revitls_{name}.yaml"))
         assert {k for k in values if values[k] != frozen[k]} == changed, name
@@ -369,3 +370,13 @@ def test_strict_probe_keeps_reworded_date_correction_only_when_the_article_looks
     assert _probe("strict", [state], claim, date_sim=1.01) is False  # reported on the day: ordinary news
     claim.publish_date = date(2020, 1, 25)
     assert _probe("strict", [state], claim, date_sim=1.01) is True
+
+
+def test_v2_final_matches_the_frozen_config_outside_its_three_switches() -> None:
+    configs = Path(__file__).parents[1] / "configs"
+    frozen, final = load_config(configs / "hybrid_revitls.yaml"), load_config(configs / "hybrid_revitls_v2_final.yaml")
+    assert final.verifier_llm is not None
+    final.verifier.query_mode = "llm"
+    final.retrieval.merge_stale_siblings = False
+    final.verifier_llm.stop_before_rationale = False
+    assert final == frozen

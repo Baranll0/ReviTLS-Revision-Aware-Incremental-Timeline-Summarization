@@ -67,7 +67,7 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ## 23.12.2026 — ReviTLS v2: RTX 5080 makinesinde çalıştırılacaklar
 
-Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. **7B/14B modellerle henüz ölçülmedi**; aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).
+Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. `check`, `calibrate` ve `tune` 23.12.2026'da koşuldu; **sıradaki adım bu bölümün sonundaki `v2_final`**. Aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).
 
 Makinede proje kurulu değilse önce [`docs/RUN_ON_5080.md`](docs/RUN_ON_5080.md) içindeki kurulum adımlarını yapın. Komutlar proje klasöründe çalıştırılır.
 
@@ -139,6 +139,34 @@ git push
   - **`single` (tek çağrı):** `DATE_CORRECTION` başarımını düşürdüğü için (`10/10 → 6/10` ve `9/10 → 4/10`, `1/9` kayıp) zararlıdır; `report` öncesi kapatılmalıdır.
   - **`lexical` & `norationale`:** `14B` süresini `407s → 317s / 283s` seviyesine düşürerek hız kazandırır (`lexical` sıfır kayıp, `norationale` yalnızca `0/1` fark).
   - **Önerilen kesin `v2` kombinasyonu (`report` & `t17` için):** `siblings` + `lexical` + `norationale` (ve `single` kapalı).
+
+### 23.12.2026 — Sıradaki adım: `v2_final` (`confirm`, `report`, `t17`)
+
+`tune` sonucuna göre v2 üç ayara indirildi: **kardeş birleştirme + modelsiz sorgu + gerekçesiz karar** (`configs/hybrid_revitls_v2_final.yaml`). Tek çağrı ve sıkı sonda çıkarıldı. Bu üçlü birlikte henüz koşulmadı; yukarıdaki tablo ayar seçmek için kullanıldığından **raporlanacak sonuç değildir**. Raporlanacak rakam `report` aşamasından gelir.
+
+```powershell
+git fetch
+git checkout v2-hiz
+git pull
+
+# 1) Üçlüyü tune tohumunda doğrula (~15 dk, tahmin)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage confirm
+```
+
+**Burada dur.** Negatif 30/30 ve pozitif en az 53/80 ise devam et. Değilse `report` koşma; `outputs/v2` klasörünü gönder.
+
+```powershell
+# 2) Raporlanacak düzeltme testi, yeni tohum, yalnızca bir kez (~45 dk, tahmin)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report
+
+# 3) T17 tam korpus (önbellek yoksa saatler sürer)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage t17
+
+# 4) Sonuçları gönder
+git add outputs/v2
+git commit -m "results: v2 final confirm, report and T17"
+git push
+```
 
 ## 23.11.2026 — RTX 5080 makinesinde çalıştırılacaklar
 
