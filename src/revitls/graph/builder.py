@@ -4,7 +4,8 @@ A conflict edge joins two similar claims within the date window when
   denial  one says the event did not happen and the other does not;
   cause   both name a cause, in differently worded cause sentences;
   count   the same measure has different numbers for the same day, or the later claim is worded as a correction;
-  correction  the later claim is worded as a correction or withdrawal (it need not restate a value).
+  correction  the later claim is worded as a correction or withdrawal (it need not restate a value);
+  echo    (news_links only) a similar report repeats a number that another edge already disputes.
 Edges only decide which small groups of claims the verifier model reads; they never change a state.
 """
 
@@ -14,7 +15,7 @@ from dataclasses import dataclass, field
 import numpy as np
 
 from revitls.config import GraphConfig
-from revitls.pipeline.cues import has_measure_conflict
+from revitls.pipeline.cues import has_measure_conflict, measure_values
 from revitls.schemas import Article, ExtractedEvent
 
 _UNCONFIRMED = re.compile(
@@ -33,6 +34,12 @@ _CORRECTION = re.compile(
     r"\b(?:correct(?:s|ed|ing|ion|ions)|revis(?:e|es|ed|ing|ion|ions)|withdr[ae]w\w*|retract\w*|amend\w*|recount\w*|"
     r"clarif\w*|debunk\w*|supersed\w*|rul(?:e|ed|es|ing) out|earlier (?:figure|count|report|statement|explanation|estimate)s?|"
     r"previously (?:reported|stated|estimated|announced))\b"
+)
+_NEWS_CORRECTION = re.compile(
+    r"\b(?:(?:previous|prior|initial|original|last|first|earlier|official)(?:ly)? (?:\w+ )?(?:estimate|figure|toll|tally|count|report|number)s?"
+    r"|(?:up|down|increase|jump) (?:from|on) (?:\w+ ){0,3}(?:estimate|figure|toll|tally|\d)"
+    r"|(?:rais|lower|cut|doubl|tripl|updat|scal|increas|reduc)\w*(?: back)? (?:\w+ ){0,3}(?:estimate|figure|toll|tally|count)s?"
+    r"|than (?:\w+ ){0,2}(?:thought|estimated|reported|announced))\b"
 )
 _CAUSE = re.compile(
     r"\b(?:caus(?:e|ed|es|ing)|blam(?:e|ed|es|ing)|attribut\w+ to|due to|because of|triggered by|result(?:ed)? (?:of|from)|"
@@ -106,7 +113,9 @@ def conflict_edges(
     floor = cfg.sim - 0.15 if near_misses is not None else cfg.sim
     denies = [denies_occurrence(n.text) for n in nodes]
     causes = [cause_tokens(n.text) for n in nodes]
-    cued = [bool(_CORRECTION.search(n.text.lower())) for n in nodes]
+    cued = [
+        bool(_CORRECTION.search(n.text.lower()) or (cfg.news_links and _NEWS_CORRECTION.search(n.text.lower()))) for n in nodes
+    ]
     entities = [content_tokens(" ".join(n.claim.entities)) for n in nodes]
     days = np.array([(n.claim.event_date or n.claim.publish_date).toordinal() for n in nodes])
     edges: list[ConflictEdge] = []
@@ -133,7 +142,38 @@ def conflict_edges(
                 near_misses.append((round(float(sims[i]), 3), i, j, kind))  # type: ignore[union-attr]
                 continue
             edges.append(ConflictEdge(i, j, kind, float(sims[i])))
+    if cfg.news_links:
+        edges += _echo_edges(nodes, vectors, cfg, edges, days, entities)
     return edges
+
+
+def _echo_edges(
+    nodes: list[ClaimNode], vectors: np.ndarray, cfg: GraphConfig, edges: list[ConflictEdge], days: np.ndarray, entities: list[set[str]]
+) -> list[ConflictEdge]:
+    """Link each report that repeats a disputed number to the disputed claim it agrees with."""
+    values = [measure_values(n.text) for n in nodes]
+    disputed: dict[int, set[tuple[str, str]]] = {}
+    for e in edges:
+        if e.kind not in ("count", "correction"):
+            continue
+        for x, y in ((e.a, e.b), (e.b, e.a)):
+            disputed.setdefault(x, set()).update(
+                (noun, v) for noun, vs in values[x].items() for v in vs - values[y].get(noun, set())
+                if e.kind == "correction" or noun in values[y]
+            )
+    linked = {frozenset((e.a, e.b)) for e in edges}
+    out: list[ConflictEdge] = []
+    for x, pairs in disputed.items():
+        sims = vectors @ vectors[x]
+        for k in np.flatnonzero((sims >= cfg.sim) & (np.abs(days - days[x]) <= cfg.window_days)):
+            k = int(k)
+            key = frozenset((x, k))
+            if len(key) < 2 or key in linked or (entities[k] and entities[x] and not entities[k] & entities[x]):
+                continue
+            if any(v in values[k].get(noun, ()) for noun, v in pairs):
+                linked.add(key)
+                out.append(ConflictEdge(min(x, k), max(x, k), "echo", float(sims[k])))
+    return out
 
 
 def components(
@@ -163,7 +203,7 @@ def components(
         return True
 
     kinds: dict[int, set[str]] = {}
-    for e in sorted(edges, key=lambda e: (-e.sim, e.a, e.b)):
+    for e in sorted(edges, key=lambda e: (e.kind == "echo", -e.sim, e.a, e.b)):
         if union(e.a, e.b):
             kinds.setdefault(e.a, set()).add(e.kind)
     in_conflict = {x for e in edges for x in (e.a, e.b)}

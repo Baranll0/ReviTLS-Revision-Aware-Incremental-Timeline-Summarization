@@ -106,8 +106,19 @@ def system_factories(
 
 
 def load_articles(path: Path) -> list[Article]:
+    """Articles with unique ids.
+
+    T17 syria and libya reuse 235 and 320 raw ids for different articles. ReviTLS files its decisions under the
+    id, so one article used to inherit the other's. '#' sorts before digits, which keeps the stream order.
+    """
     with path.open("r", encoding="utf-8") as f:
-        return [Article.model_validate_json(line) for line in f if line.strip()]
+        articles = [Article.model_validate_json(line) for line in f if line.strip()]
+    seen: dict[str, int] = {}
+    for a in articles:
+        n = seen[a.article_id] = seen.get(a.article_id, 0) + 1
+        if n > 1:
+            a.article_id = f"{a.article_id}#{n}"
+    return articles
 
 
 def score_timeline(timeline: list[Any], refs: list[Any]) -> dict[str, Any]:

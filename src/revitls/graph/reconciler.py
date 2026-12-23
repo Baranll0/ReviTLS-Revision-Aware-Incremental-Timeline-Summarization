@@ -17,6 +17,8 @@ import numpy as np
 
 from revitls.config import GraphConfig
 from revitls.graph.builder import (
+    _CORRECTION,
+    _SENTENCE,
     ClaimNode,
     Component,
     components,
@@ -37,9 +39,39 @@ READER_SYSTEM_PROMPT = (
 CERTAINTIES = ("unconfirmed", "reported", "official")
 
 
-def _reader_prompt(nodes: list[ClaimNode]) -> str:
+def relevant_excerpt(text: str, claim: str, limit: int = 500) -> str:
+    """The sentences of ``text`` closest to ``claim``, in reading order, up to ``limit`` characters.
+
+    In real articles the disputed figure or the correction usually lies far below the opening paragraph.
+    """
+    if len(text) <= limit:
+        return text
+    want = content_tokens(claim)
+    sents = _SENTENCE.split(text)
+
+    def score(i: int) -> float:
+        toks = content_tokens(sents[i])
+        shared = toks & want
+        numbers = sum(any(ch.isdigit() for ch in t) for t in shared)
+        return len(shared) + 2 * numbers + (1.5 if shared and _CORRECTION.search(sents[i].lower()) else 0)
+
+    chosen: list[int] = []
+    room = limit
+    for i in sorted(range(len(sents)), key=lambda i: (-score(i), i)):
+        if score(i) <= 0:
+            break
+        if len(sents[i]) + 1 <= room:
+            chosen.append(i)
+            room -= len(sents[i]) + 1
+    return " ".join(sents[i] for i in sorted(chosen)) or text[:limit]
+
+
+def _reader_prompt(nodes: list[ClaimNode], excerpt: str = "head") -> str:
+    def shown(n: ClaimNode) -> str:
+        return relevant_excerpt(n.article.content, n.claim.summary) if excerpt == "relevant" else n.article.content[:500]
+
     block = "\n".join(
-        f"[{i}] published {n.article.publish_date}: {n.article.title}. {n.article.content[:500]}"
+        f"[{i}] published {n.article.publish_date}: {n.article.title}. {shown(n)}"
         for i, n in enumerate(nodes)
     )
     return (
@@ -170,7 +202,7 @@ class ClaimGraphReconciler:
     def _read(self, members: list[ClaimNode]) -> list[dict[str, Any]]:
         key = tuple(m.article.article_id for m in members)
         if key not in self.readings:
-            prompt, default = _reader_prompt(members), {"reports": []}
+            prompt, default = _reader_prompt(members, self.cfg.reader_excerpt), {"reports": []}
             if hasattr(self.llm, "complete_json_safe"):
                 data = self.llm.complete_json_safe(READER_SYSTEM_PROMPT, prompt, default)
             else:

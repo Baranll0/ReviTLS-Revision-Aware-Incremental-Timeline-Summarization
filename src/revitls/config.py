@@ -80,6 +80,12 @@ class GraphConfig(BaseModel):
     correction_links: int = Field(default=3, ge=0)
     # Cause sentences this alike name the same cause; article texts this alike are copies of one report.
     same_text_jaccard: float = 0.60
+    # What the reader sees of an article: its first 500 characters, or the sentences closest to the claim.
+    # Articles of up to 500 characters are shown whole either way.
+    reader_excerpt: Literal["head", "relevant"] = "head"
+    # Also link reports that repeat a disputed number, and recognise newsroom wording such as "up from an
+    # earlier estimate of". Needed on real news, where outlets go on printing the old figure.
+    news_links: bool = False
 
 
 class TimelineConfig(BaseModel):

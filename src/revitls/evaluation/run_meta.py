@@ -21,6 +21,14 @@ def git_commit() -> str:
         return "unknown"
 
 
+def _graph_values(cfg: ReviTLSConfig) -> dict[str, Any]:
+    values = cfg.graph.model_dump()
+    for key, default in (("reader_excerpt", "head"), ("news_links", False)):
+        if values[key] == default:  # the only behaviour when the v3 files were written
+            del values[key]
+    return values
+
+
 def switch_values(cfg: ReviTLSConfig) -> dict[str, Any]:
     """Every setting that separates v2 from the frozen system."""
     rc = cfg.retrieval
@@ -37,7 +45,8 @@ def switch_values(cfg: ReviTLSConfig) -> dict[str, Any]:
         "verifier_stop_before_rationale": verifier.stop_before_rationale,
         "parallel_requests": cfg.llm.parallel_requests,
         # Only when on, so files written before v3 can still be resumed.
-        **({"graph": cfg.graph.model_dump()} if cfg.graph.enabled else {}),
+        **({"graph": _graph_values(cfg)} if cfg.graph.enabled else {}),
+        **({"implicit_probe": False} if cfg.graph.enabled and not rc.implicit_probe else {}),
     }
 
 

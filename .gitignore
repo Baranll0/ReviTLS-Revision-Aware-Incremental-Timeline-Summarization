@@ -26,6 +26,7 @@ outputs/*
 !outputs/final/*.json
 !outputs/v2/
 !outputs/v3/
+!outputs/v31/
 !outputs/final/*.csv
 !outputs/final/*.md
 checkpoints/
