@@ -1,0 +1,2347 @@
+{
+  "meta": {
+    "suite": "heldout_v1",
+    "seed": 20261225,
+    "n_per_cell": 10,
+    "n_articles": 604,
+    "n_cases": 110,
+    "n_positive": 80,
+    "n_negative": 30,
+    "config": "configs/hybrid_revitls_v2_final.yaml",
+    "dry_run": false,
+    "llm": "qwen2.5:7b-instruct-q4_K_M",
+    "verifier_llm": "qwen2.5:14b-instruct-q4_K_M",
+    "switches": {
+      "implicit_probe_mode": "loose",
+      "implicit_probe_date_sim": 0.85,
+      "implicit_probe_lookback_days": 7,
+      "revision_single_call": false,
+      "query_mode": "lexical",
+      "merge_stale_siblings": true,
+      "sibling_sim": 0.9,
+      "sibling_date_gap_days": 1,
+      "verifier_stop_before_rationale": true,
+      "parallel_requests": 1
+    },
+    "git_commit": "61e5b2d"
+  },
+  "systems": {
+    "ReviTLS (full)": {
+      "seconds": 1076.4,
+      "n_states": 374,
+      "state_metrics": {
+        "revision_resolution_accuracy": 0.675,
+        "stale_fact_leakage_rate": 0.3,
+        "retraction_recall": 0.45,
+        "negative_control_pass_rate": 0.9666666666666667,
+        "false_retraction_rate": 0.0
+      },
+      "timeline_metrics": {
+        "timeline_rra": 0.6875,
+        "timeline_sflr": 0.3
+      },
+      "summary": {
+        "positive_resolved": {
+          "k": 54,
+          "n": 80,
+          "rate": 0.675,
+          "wilson95": [
+            0.5664,
+            0.7676
+          ]
+        },
+        "positive_stale_leak": {
+          "k": 24,
+          "n": 80,
+          "rate": 0.3,
+          "wilson95": [
+            0.2106,
+            0.4077
+          ]
+        },
+        "negative_pass": {
+          "k": 29,
+          "n": 30,
+          "rate": 0.9667,
+          "wilson95": [
+            0.8333,
+            0.9941
+          ]
+        },
+        "negative_false_retraction": {
+          "k": 0,
+          "n": 30,
+          "rate": 0.0,
+          "wilson95": [
+            0.0,
+            0.1135
+          ]
+        },
+        "by_group_resolved": {
+          "neg_denial/explicit": {
+            "k": 15,
+            "n": 15,
+            "rate": 1.0,
+            "wilson95": [
+              0.7961,
+              1.0
+            ]
+          },
+          "neg_progress/explicit": {
+            "k": 14,
+            "n": 15,
+            "rate": 0.9333,
+            "wilson95": [
+              0.7018,
+              0.9881
+            ]
+          },
+          "retraction/explicit": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "wilson95": [
+              0.5958,
+              0.9821
+            ]
+          },
+          "retraction/implicit": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2775
+            ]
+          },
+          "revision/explicit": {
+            "k": 26,
+            "n": 30,
+            "rate": 0.8667,
+            "wilson95": [
+              0.7032,
+              0.9469
+            ]
+          },
+          "revision/implicit": {
+            "k": 19,
+            "n": 30,
+            "rate": 0.6333,
+            "wilson95": [
+              0.4551,
+              0.7813
+            ]
+          },
+          "type:DATE_CORRECTION/explicit": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson95": [
+              0.7225,
+              1.0
+            ]
+          },
+          "type:DATE_CORRECTION/implicit": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson95": [
+              0.7225,
+              1.0
+            ]
+          },
+          "type:ENTITY_ATTRIBUTION/explicit": {
+            "k": 6,
+            "n": 10,
+            "rate": 0.6,
+            "wilson95": [
+              0.3127,
+              0.8318
+            ]
+          },
+          "type:ENTITY_ATTRIBUTION/implicit": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2775
+            ]
+          },
+          "type:NUMERIC_FACT/explicit": {
+            "k": 10,
+            "n": 10,
+            "rate": 1.0,
+            "wilson95": [
+              0.7225,
+              1.0
+            ]
+          },
+          "type:NUMERIC_FACT/implicit": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "wilson95": [
+              0.5958,
+              0.9821
+            ]
+          },
+          "type:RETRACTION/explicit": {
+            "k": 9,
+            "n": 10,
+            "rate": 0.9,
+            "wilson95": [
+              0.5958,
+              0.9821
+            ]
+          },
+          "type:RETRACTION/implicit": {
+            "k": 0,
+            "n": 10,
+            "rate": 0.0,
+            "wilson95": [
+              0.0,
+              0.2775
+            ]
+          }
+        }
+      },
+      "per_case": [
+        {
+          "case_id": "h000_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2015-01-07",
+              "summary": "The city council retracted the earlier explanation and stated that a worn drive belt caused the outage at the fuel depot in Maldane."
+            }
+          ]
+        },
+        {
+          "case_id": "h001_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2015-05-05",
+              "summary": "The utilities regulator reported that 1,917 students were sent home due to issues at a power substation in Merrow Bay."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2015-05-06",
+              "summary": "The utilities regulator reported that 1,917 students were sent home due to issues at a power substation in Merrow Bay."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2015-05-27",
+              "summary": "A full count at the power substation in Merrow Bay found 7,453 students sent home, according to the utilities regulator."
+            }
+          ]
+        },
+        {
+          "case_id": "h002_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2015-09-05",
+              "summary": "The national statistics office held its board hearing at the dam spillway in Zerrin on September 5, 2015."
+            }
+          ]
+        },
+        {
+          "case_id": "h003_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2015-12-31",
+              "summary": "Social media users reported a bridge collapse at the fuel depot in Norwick, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2016-01-01",
+              "summary": "Unconfirmed reports suggested a bridge collapse at the Norwick fuel depot, but the exact details are not provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2016-01-18",
+              "summary": "Inspectors visited the Norwick fuel depot and reported that a bridge collapse did not occur."
+            }
+          ]
+        },
+        {
+          "case_id": "h004_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2016-05-02",
+              "summary": "The utilities regulator clarified that 4,400 workers injured after the incident at the observatory in Folkran are being housed in 8 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h005_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2016-08-29",
+              "summary": "Tomas Arden retracted a previous criticism of the Selkirk Reach water treatment plant and apologized, stating that the plant remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h006_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2016-12-25",
+              "summary": "The national statistics office opened the Wexmoor tunnel ventilation hub to the public on December 25, 2016, after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2016-12-27",
+              "summary": "Tomas Arden, a spokesperson for the national statistics office, denied claims that cost-cutting measures were taken during the construction of the Wexmoor tunnel ventilation hub."
+            }
+          ]
+        },
+        {
+          "case_id": "h007_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2017-04-28",
+              "summary": "Investigators determined that a sensor calibration fault caused the outage at the cold storage warehouse in Talvera."
+            }
+          ]
+        },
+        {
+          "case_id": "h008_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2017-08-24",
+              "summary": "The transport ministry held its public vote at the ferry terminal in Orsolo on 24 August 2017."
+            }
+          ]
+        },
+        {
+          "case_id": "h009_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2017-12-20",
+              "summary": "Unconfirmed reports suggested a prison escape had occurred at the hospital annex in Lorrimar."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2018-01-16",
+              "summary": "Inspectors visited the hospital annex in Lorrimar, and the provincial health authority stated that no prison escape occurred there."
+            }
+          ]
+        },
+        {
+          "case_id": "h010_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2018-05-03",
+              "summary": "The national statistics office clarified that no dam breach occurred at the customs hall in Dunmara."
+            }
+          ]
+        },
+        {
+          "case_id": "h011_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2018-08-17",
+              "summary": "The outage at the Zerrin container depot was initially blamed on a misrouted shipment, but this explanation was later clarified."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2018-08-17",
+              "summary": "An outage at the container depot in Zerrin was initially attributed to a misrouted shipment."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2018-09-02",
+              "summary": "A lightning strike caused the outage at the container depot in Zerrin, as per the final report."
+            }
+          ]
+        },
+        {
+          "case_id": "h012_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2018-12-20",
+              "summary": "The environmental agency confirmed that no bridge collapse occurred at the rail bridge in Ithmere; the earlier reports were false."
+            }
+          ]
+        },
+        {
+          "case_id": "h013_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2019-04-14",
+              "summary": "The environmental agency opened the Merrow Bay pumping station to the public after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2019-04-19",
+              "summary": "Lena Okafor, a spokesperson for the environmental agency, denied claims that cost-cutting measures were taken during the construction of the Merrow Bay pumping station."
+            }
+          ]
+        },
+        {
+          "case_id": "h014_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2019-08-13",
+              "summary": "The city council conducted an inspection at the customs hall in Talvera on August 13, 2019."
+            }
+          ]
+        },
+        {
+          "case_id": "h015_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2019-12-29",
+              "summary": "A full count at the grain silo complex in Jorvik Sands found 11,396 workers injured, the city council said."
+            }
+          ]
+        },
+        {
+          "case_id": "h016_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2020-04-09",
+              "summary": "The city council conducted an inspection at the Ambersea water treatment plant on April 9, 2020."
+            }
+          ]
+        },
+        {
+          "case_id": "h017_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2020-08-06",
+              "summary": "The utilities regulator opened the Harrowgate Falls cable car station to the public after a two-year construction period."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2020-08-09",
+              "summary": "Lena Okafor, a spokesperson for the utilities regulator, denied claims that cost-cutting measures were taken during the construction of the Harrowgate Falls cable car station."
+            }
+          ]
+        },
+        {
+          "case_id": "h018_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2020-12-06",
+              "summary": "The utilities regulator revised its earlier report and now says 13,260 vessels were delayed after the incident at the pumping station in Veldt Harbour."
+            }
+          ]
+        },
+        {
+          "case_id": "h019_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2021-04-03",
+              "summary": "The fire service opened the Lorrimar ferry terminal to the public on 3 April 2021 after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2021-04-10",
+              "summary": "Lena Okafor, a spokesperson for the fire service, denied claims that cost-cutting measures were taken during the construction of the Lorrimar ferry terminal, which opened as planned."
+            }
+          ]
+        },
+        {
+          "case_id": "h020_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2021-08-02",
+              "summary": "The cause of the outage at the Dunmara ferry terminal was corrected from an overloaded circuit breaker."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2021-08-02",
+              "summary": "Initial reports attributed the outage at the Dunmara ferry terminal to an overloaded circuit breaker, but the exact cause is not specified in the article."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2021-08-30",
+              "summary": "A final report concluded that the outage at the Dunmara ferry terminal was caused by a blocked drainage channel."
+            }
+          ]
+        },
+        {
+          "case_id": "h021_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2021-12-06",
+              "summary": "There was no train derailment at the water treatment plant in Oskarsholm, as clarified by the provincial health authority."
+            }
+          ]
+        },
+        {
+          "case_id": "h022_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2022-03-27",
+              "summary": "The utilities regulator conducted a public vote at the Kellam textile mill on March 27, 2022."
+            }
+          ]
+        },
+        {
+          "case_id": "h023_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2022-08-11",
+              "summary": "The regional civil protection agency reported that 6,394 households were left without power following the incident at the cold storage warehouse in Orsolo."
+            }
+          ]
+        },
+        {
+          "case_id": "h024_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2022-11-26",
+              "summary": "The port authority clarified that 6,274 households left without power after the incident at the ferry terminal in Brandvik are being housed in 4 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h025_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2023-03-28",
+              "summary": "The fire service has revised the number of patients transferred at the pumping station in Lorrimar to 13,373 after a recount."
+            }
+          ]
+        },
+        {
+          "case_id": "h026_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2023-07-27",
+              "summary": "The Folkran bus garage remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h027_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2023-11-20",
+              "summary": "The city council clarified that 6,001 passengers stranded after the incident at the textile mill in Harrowgate Falls are being housed in 8 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h028_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2024-03-24",
+              "summary": "The national statistics office corrected the initial report and stated that a failed weld seam caused the power outage at the bus garage in Dunmara."
+            }
+          ]
+        },
+        {
+          "case_id": "h029_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2024-07-24",
+              "summary": "There was no chemical leak at the Lysmoor textile mill, as clarified by the national statistics office."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2024-07-17",
+              "summary": "Unconfirmed reports suggested a chemical leak had occurred at the Lysmoor textile mill, as social media users claimed."
+            }
+          ]
+        },
+        {
+          "case_id": "h030_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2024-11-16",
+              "summary": "The provincial health authority confirmed that a safety review at the cable car station in Ildara took place on 16 November 2024."
+            }
+          ]
+        },
+        {
+          "case_id": "h031_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2025-03-13",
+              "summary": "Initial reports blamed the outage at the Quillon tunnel ventilation hub on a flooded cable duct, but this was later corrected."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2025-04-10",
+              "summary": "The final report identified an unsecured loading hatch as the cause of the outage at the tunnel ventilation hub in Quillon."
+            }
+          ]
+        },
+        {
+          "case_id": "h032_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2025-07-09",
+              "summary": "The county sheriff's office inspection at the sewage works in Corvane took place on 9 July 2025."
+            }
+          ]
+        },
+        {
+          "case_id": "h033_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2025-12-09",
+              "summary": "The regional civil protection agency reported that 11,595 passengers were stranded after the incident at the textile mill in Oskarsholm."
+            }
+          ]
+        },
+        {
+          "case_id": "h034_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2026-03-15",
+              "summary": "The Kellam ferry terminal remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h035_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2026-07-14",
+              "summary": "The fire service confirmed that no hospital fire occurred at the tunnel ventilation hub in Dunmara, debunking earlier social media reports."
+            }
+          ]
+        },
+        {
+          "case_id": "h036_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2026-11-07",
+              "summary": "Investigators determined that a sensor calibration fault caused the outage at the fuel depot in Kestrel Point."
+            }
+          ]
+        },
+        {
+          "case_id": "h037_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2027-03-03",
+              "summary": "The Kellam fuel depot remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h038_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2027-06-28",
+              "summary": "The utilities regulator conducted an inspection at the Norwick power substation on June 28, 2027."
+            }
+          ]
+        },
+        {
+          "case_id": "h039_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2027-12-03",
+              "summary": "The national statistics office reported that 7,806 workers were injured in the incident at the grain silo complex in Veldt Harbour."
+            }
+          ]
+        },
+        {
+          "case_id": "h040_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2028-03-05",
+              "summary": "The provincial health authority has revised the number of livestock lost at the hospital annex in Talvera to 5,310 after a recount."
+            }
+          ]
+        },
+        {
+          "case_id": "h041_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2028-06-28",
+              "summary": "The provincial health authority clarified that 5,518 households left without power after an incident at the customs hall in Brandvik are being housed in 6 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h042_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2028-10-26",
+              "summary": "Investigators determined that a corroded support bracket caused the rail bridge outage in Tarnowe."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2028-10-23",
+              "summary": "Initial reports suggested that an unsecured loading hatch caused the outage at the Tarnowe rail bridge, but the exact nature of the event is not specified."
+            }
+          ]
+        },
+        {
+          "case_id": "h043_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2029-02-20",
+              "summary": "Social media users reported a bridge collapse at the customs hall in Ostrava Heights, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2029-03-06",
+              "summary": "Inspectors visited the customs hall in Ostrava Heights and found no evidence of a bridge collapse."
+            }
+          ]
+        },
+        {
+          "case_id": "h044_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2029-06-25",
+              "summary": "The environmental agency has revised the number of households without power at the fish market in Nethervale to 9,243 after a recount."
+            }
+          ]
+        },
+        {
+          "case_id": "h045_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2029-10-22",
+              "summary": "The provincial health authority revised its earlier report and now says 10,573 students were sent home after the incident at the container depot in Wexmoor."
+            }
+          ]
+        },
+        {
+          "case_id": "h046_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2030-02-16",
+              "summary": "The county sheriff's office clarified that 3,462 students are being housed in 3 shelters after an incident at the observatory in Jorvik Sands."
+            }
+          ]
+        },
+        {
+          "case_id": "h047_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2030-07-03",
+              "summary": "The environmental agency reported that 11,251 households in Veldt Harbour were left without power due to issues at the observatory."
+            }
+          ]
+        },
+        {
+          "case_id": "h048_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2030-10-21",
+              "summary": "The fire service corrected the initial report and stated that a cracked coolant line was the cause of the outage at the sewage works in Lysmoor."
+            }
+          ]
+        },
+        {
+          "case_id": "h049_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2031-02-17",
+              "summary": "The Orsolo water treatment plant remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h050_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2031-06-10",
+              "summary": "Social media users reported a bank run at the container depot in Ambersea, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2031-07-10",
+              "summary": "Inspectors visited the container depot in Ambersea and reported no evidence of a bank run."
+            }
+          ]
+        },
+        {
+          "case_id": "h051_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2031-10-12",
+              "summary": "The utilities regulator in Lysmoor clarified that there was no fuel shortage declaration at the local sewage works, debunking a recent rumor."
+            }
+          ]
+        },
+        {
+          "case_id": "h052_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2032-02-05",
+              "summary": "Social media users reported a dam breach at the customs hall in Ildara, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2032-02-06",
+              "summary": "Unconfirmed reports suggested a dam breach had occurred at the customs hall in Ildara, as social media users claimed."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2032-02-22",
+              "summary": "The city council stated that there was no dam breach at the customs hall in Ildara."
+            }
+          ]
+        },
+        {
+          "case_id": "h053_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2032-06-10",
+              "summary": "The fire service in Kestrel Point confirmed that no bridge collapse occurred at the tunnel ventilation hub, debunking earlier social media reports."
+            }
+          ]
+        },
+        {
+          "case_id": "h054_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2032-10-02",
+              "summary": "The cause of the outage at the Selkirk Reach tunnel ventilation hub was clarified, but the initial reports blamed a transformer fault."
+            },
+            {
+              "status": "REVISED",
+              "date": "2032-10-08",
+              "summary": "Investigators determined that a cracked coolant line caused the outage at the tunnel ventilation hub in Selkirk Reach."
+            }
+          ]
+        },
+        {
+          "case_id": "h055_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2033-02-04",
+              "summary": "The county sheriff's office retracted the earlier explanation and stated that a firmware update was the actual reason for the power outage at the Folkran power substation."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2033-01-30",
+              "summary": "Initial reports attributed the power outage at the Folkran power substation to a blocked drainage channel, but the exact cause is not specified in the article."
+            }
+          ]
+        },
+        {
+          "case_id": "h056_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2033-05-31",
+              "summary": "The city council clarified that 2,495 students are being housed in 5 shelters after an incident at the water treatment plant in Maldane."
+            }
+          ]
+        },
+        {
+          "case_id": "h057_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2033-10-01",
+              "summary": "The provincial health authority revised its earlier report and now says 7,540 vessels were delayed after the incident at the customs hall in Harrowgate Falls."
+            }
+          ]
+        },
+        {
+          "case_id": "h058_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2034-01-25",
+              "summary": "The initial report blamed the outage at the Tarnowe textile mill on a lightning strike, but this article does not provide further details or corrections."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2034-01-25",
+              "summary": "Initial reports blamed the outage at the Tarnowe textile mill on a lightning strike, but the article suggests this was a misattribution."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2034-02-12",
+              "summary": "The port authority reported that the outage at the Tarnowe textile mill was caused by a corroded support bracket."
+            }
+          ]
+        },
+        {
+          "case_id": "h059_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2034-05-27",
+              "summary": "The city council clarified that 7,500 patients transferred after the incident at the container depot in Ildara are being housed in 7 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h060_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2034-10-23",
+              "summary": "The regional civil protection agency reported that 11,387 passengers were stranded after an incident at the cable car station in Merrow Bay."
+            }
+          ]
+        },
+        {
+          "case_id": "h061_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2035-02-05",
+              "summary": "The provincial health authority reported that 7,605 workers were injured following incidents at the fish market in Corvane."
+            }
+          ]
+        },
+        {
+          "case_id": "h062_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2035-05-20",
+              "summary": "The regional civil protection agency reported that 7,768 patients were transferred after an incident at the observatory in Jorvik Sands."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2035-05-21",
+              "summary": "The regional civil protection agency reported that 7,768 patients were transferred after an incident at the observatory in Jorvik Sands. The regional civil protection agency stated that 7,768 patients from the observatory incident in Jorvik Sands are being accommodated in 5 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h063_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2025-04-10",
+              "summary": "The final report found that an unsecured loading hatch caused the outage at the tunnel ventilation hub in Quillon."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2035-09-23",
+              "summary": "Investigators determined that a sensor calibration fault, not a corroded support bracket, was the cause of the outage at the tunnel ventilation hub in Quillon."
+            }
+          ]
+        },
+        {
+          "case_id": "h064_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2036-01-22",
+              "summary": "The provincial health authority has revised the number of students sent home from the sewage works in Talvera to 10,161."
+            }
+          ]
+        },
+        {
+          "case_id": "h065_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2036-05-17",
+              "summary": "The environmental agency revised its earlier report and now says 3,835 households were left without power after the incident at the fuel depot in Corvane."
+            }
+          ]
+        },
+        {
+          "case_id": "h066_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2036-09-14",
+              "summary": "The environmental agency in Brandvik confirmed that no bridge collapse occurred at the dam spillway, debunking earlier false reports."
+            }
+          ]
+        },
+        {
+          "case_id": "h067_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2037-01-12",
+              "summary": "The utilities regulator clarified that 4,457 students sent home after the incident at the dam spillway in Lorrimar are being housed in 3 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h068_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2037-05-12",
+              "summary": "The utilities regulator conducted a safety review at the Quillon textile mill on May 12, 2037."
+            }
+          ]
+        },
+        {
+          "case_id": "h069_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2037-09-03",
+              "summary": "Official minutes confirm the utilities regulator held its board hearing at the ferry terminal in Wexmoor on September 3, 2037."
+            }
+          ]
+        },
+        {
+          "case_id": "h070_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2038-01-11",
+              "summary": "The national statistics office confirmed that no gas pipeline rupture occurred at the cold storage warehouse in Kestrel Point; the earlier reports were false."
+            }
+          ]
+        },
+        {
+          "case_id": "h071_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2038-05-12",
+              "summary": "The regional civil protection agency in Veldt Harbour confirmed that there was no prison escape at the dam spillway."
+            }
+          ]
+        },
+        {
+          "case_id": "h072_retraction_explicit",
+          "kind": "retraction",
+          "cue": "explicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "RETRACTED",
+              "date": "2038-09-06",
+              "summary": "The provincial health authority in Pellam confirmed that there was no dam breach at the cold storage warehouse in Pellam."
+            }
+          ]
+        },
+        {
+          "case_id": "h073_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2038-12-27",
+              "summary": "The public vote at the sewage works in Kellam took place on December 27, 2038, as confirmed by the port authority."
+            }
+          ]
+        },
+        {
+          "case_id": "h074_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2039-04-29",
+              "summary": "Social media users reported a hospital fire at the Havenmoor hospital annex, but no official confirmation has been made."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2039-04-30",
+              "summary": "Unconfirmed reports suggested a hospital fire had occurred at the Havenmoor hospital annex, as relayed by wire services based on social media claims."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2039-05-15",
+              "summary": "Inspectors visited the Havenmoor hospital annex and reported no evidence of a fire."
+            }
+          ]
+        },
+        {
+          "case_id": "h075_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2039-09-01",
+              "summary": "The Ithmere fuel depot remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h076_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2039-12-25",
+              "summary": "The regional civil protection agency opened the Harrowgate Falls pumping station to the public on December 25, 2039, after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2040-01-02",
+              "summary": "Ravi Dolan, a spokesperson for the regional civil protection agency, denied claims that cost-cutting measures were taken during the construction of the Harrowgate Falls pumping station."
+            }
+          ]
+        },
+        {
+          "case_id": "h077_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2040-04-21",
+              "summary": "The provincial health authority conducted a public vote at the dam spillway in Nethervale on 21 April 2040."
+            }
+          ]
+        },
+        {
+          "case_id": "h078_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2040-08-21",
+              "summary": "The utilities regulator opened the Garrowby cable car station to the public after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2040-08-26",
+              "summary": "Marta Voss, a spokesperson for the utilities regulator, denied claims that cost-cutting measures were taken during the construction of the Garrowby cable car station."
+            }
+          ]
+        },
+        {
+          "case_id": "h079_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2040-12-24",
+              "summary": "The provincial health authority revised its earlier report and now says 8,230 passengers were stranded after the incident at the water treatment plant in Ostrava Heights."
+            }
+          ]
+        },
+        {
+          "case_id": "h080_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2041-04-18",
+              "summary": "An outage at the container depot in Oskarsholm was initially attributed to a cracked coolant line."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2041-04-19",
+              "summary": "An outage at the container depot in Oskarsholm was initially attributed to a cracked coolant line."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2041-05-13",
+              "summary": "The final report identified a worn drive belt as the cause of the outage at the container depot in Oskarsholm."
+            }
+          ]
+        },
+        {
+          "case_id": "h081_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2041-08-15",
+              "summary": "The county sheriff's office conducted an inspection at the Havenmoor pumping station on 15 August 2041."
+            }
+          ]
+        },
+        {
+          "case_id": "h082_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2041-12-14",
+              "summary": "Initial reports blamed the outage at the Maldane pumping station on a mislabelled valve, but this was later corrected."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2041-12-14",
+              "summary": "Initial reports attributed the outage at the Maldane pumping station to a mislabelled valve, but the article does not specify the exact date of the event."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2042-01-01",
+              "summary": "A software scheduling error caused the outage at the Maldane pumping station."
+            }
+          ]
+        },
+        {
+          "case_id": "h083_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2042-04-15",
+              "summary": "The utilities regulator clarified that the workers injured after the incident at the fuel depot in Wexmoor are being housed in 6 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h084_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2042-08-14",
+              "summary": "The utilities regulator clarified that 1,140 vessels delayed after the incident at the observatory in Ostrava Heights are being housed in 4 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h085_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2042-12-11",
+              "summary": "The county sheriff's office conducted a safety review at the Norwick ferry terminal on December 11, 2042."
+            }
+          ]
+        },
+        {
+          "case_id": "h086_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2043-04-10",
+              "summary": "The Maldane fish market remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h087_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2043-08-06",
+              "summary": "Social media users reported a bank run at the Garrowby power substation, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2043-08-21",
+              "summary": "Inspectors visited the Garrowby power substation and reported no evidence of a bank run."
+            }
+          ]
+        },
+        {
+          "case_id": "h088_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2043-12-07",
+              "summary": "The environmental agency held its safety review at the radio tower in Kestrel Point on December 7, 2043."
+            }
+          ]
+        },
+        {
+          "case_id": "h089_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2044-04-02",
+              "summary": "Social media users reported a gas pipeline rupture at the radio tower in Nethervale, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2044-04-03",
+              "summary": "Unconfirmed reports suggested a gas pipeline rupture had occurred at the radio tower in Nethervale, as social media users claimed."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2044-04-24",
+              "summary": "Inspectors visited the radio tower in Nethervale and found no evidence of a gas pipeline rupture."
+            }
+          ]
+        },
+        {
+          "case_id": "h090_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2044-08-03",
+              "summary": "The public vote at the cold storage warehouse in Ithmere happened on 3 August 2044, confirmed by the environmental agency."
+            }
+          ]
+        },
+        {
+          "case_id": "h091_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2044-11-29",
+              "summary": "The 3,783 residents evacuated due to an incident at the hospital annex in Lysmoor are being housed in 4 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h092_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2045-03-29",
+              "summary": "The cause of the outage at the Norwick container depot has been corrected from an initial report of a corroded support bracket."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2045-04-16",
+              "summary": "A final report concluded that a contaminated fuel batch caused the outage at the Norwick container depot."
+            }
+          ]
+        },
+        {
+          "case_id": "h093_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2045-07-26",
+              "summary": "The cause of the outage at the Tarnowe hospital annex is not confirmed and has been clarified."
+            },
+            {
+              "status": "REVISED",
+              "date": "2045-11-24",
+              "summary": "Initial reports attributed the outage at the Zerrin tunnel ventilation hub to a sensor calibration fault, but further investigation is needed to confirm the cause."
+            }
+          ]
+        },
+        {
+          "case_id": "h094_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2045-11-24",
+              "summary": "Initial reports attributed the outage at the Zerrin tunnel ventilation hub to a sensor calibration fault, but further investigation is needed to confirm the cause."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2045-12-24",
+              "summary": "The city council identified the cause of the outage at the Zerrin tunnel ventilation hub as a mislabelled valve."
+            }
+          ]
+        },
+        {
+          "case_id": "h095_numeric_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2046-03-26",
+              "summary": "The utilities regulator revised its earlier report and now says 5,348 students were sent home after the incident at the bus garage in Orsolo."
+            }
+          ]
+        },
+        {
+          "case_id": "h096_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2046-07-21",
+              "summary": "The provincial health authority opened the Ambersea cable car station to the public on 21 July 2046 after two years of construction."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2046-07-23",
+              "summary": "Joanna Pryce, a spokesperson for the provincial health authority, denied claims that cost-cutting measures were taken during the construction of the Ambersea cable car station."
+            }
+          ]
+        },
+        {
+          "case_id": "h097_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2046-11-17",
+              "summary": "The safety review at the bus garage in Oskarsholm conducted by the provincial health authority took place on 17 November 2046."
+            }
+          ]
+        },
+        {
+          "case_id": "h098_retraction_implicit",
+          "kind": "retraction",
+          "cue": "implicit",
+          "revision_type": "RETRACTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2047-03-18",
+              "summary": "Social media users reported a second explosion at the power substation in Merrow Bay, but no official confirmation was provided."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2047-03-19",
+              "summary": "Social media users reported a second explosion at the power substation in Merrow Bay, but the report is unconfirmed."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2047-04-14",
+              "summary": "Inspectors visited the power substation in Merrow Bay and confirmed there was no second explosion."
+            }
+          ]
+        },
+        {
+          "case_id": "h099_cause_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2047-07-23",
+              "summary": "Investigators determined that a software scheduling error caused the outage at the fuel depot in Ithmere."
+            }
+          ]
+        },
+        {
+          "case_id": "h100_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2047-11-30",
+              "summary": "The transport ministry reported that 6,726 students were sent home following an incident at the hospital annex in Selkirk Reach."
+            }
+          ]
+        },
+        {
+          "case_id": "h101_neg_denial_explicit",
+          "kind": "neg_denial",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2048-03-18",
+              "summary": "The Jorvik Sands container depot remains open to the public."
+            }
+          ]
+        },
+        {
+          "case_id": "h102_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2048-07-14",
+              "summary": "The utilities regulator clarified that 7,487 households without power after the fuel depot incident in Quillon are being housed in 5 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h103_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2048-11-05",
+              "summary": "The board hearing at the sewage works in Folkran took place on November 5, 2048, as confirmed by the port authority."
+            }
+          ]
+        },
+        {
+          "case_id": "h104_date_explicit",
+          "kind": "revision",
+          "cue": "explicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2049-03-10",
+              "summary": "The national statistics office held its board hearing at the bus garage in Havenmoor on 10 March 2049."
+            }
+          ]
+        },
+        {
+          "case_id": "h105_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2049-07-07",
+              "summary": "The national statistics office clarified that 1,146 households affected by the power outage after the rail bridge incident in Pellam are being housed in 7 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h106_date_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "DATE_CORRECTION",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2049-11-01",
+              "summary": "Official records confirm that the city council conducted an inspection at the Pellam textile mill on November 1, 2049."
+            }
+          ]
+        },
+        {
+          "case_id": "h107_numeric_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "NUMERIC_FACT",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2050-04-03",
+              "summary": "The national statistics office reported that 9,143 livestock were lost following the incident at the hospital annex in Zerrin."
+            }
+          ]
+        },
+        {
+          "case_id": "h108_neg_progress_explicit",
+          "kind": "neg_progress",
+          "cue": "explicit",
+          "revision_type": "",
+          "linked": true,
+          "resolved": true,
+          "stale_leak": false,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "REVISED",
+              "date": "2050-07-03",
+              "summary": "The transport ministry clarified that the 4,760 vessels delayed after the incident at the hospital annex in Ambersea are being housed in 8 shelters."
+            }
+          ]
+        },
+        {
+          "case_id": "h109_cause_implicit",
+          "kind": "revision",
+          "cue": "implicit",
+          "revision_type": "ENTITY_ATTRIBUTION",
+          "linked": true,
+          "resolved": false,
+          "stale_leak": true,
+          "false_retraction": false,
+          "states": [
+            {
+              "status": "ACTIVE",
+              "date": "2050-10-28",
+              "summary": "An outage at the textile mill in Ostrava Heights was initially attributed to a contaminated fuel batch."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2050-10-28",
+              "summary": "Initial reports blamed the outage at the Ostrava Heights textile mill on a contaminated fuel batch, but the article suggests this was a preliminary statement."
+            },
+            {
+              "status": "ACTIVE",
+              "date": "2050-12-02",
+              "summary": "A software scheduling error was identified as the cause of the outage at the textile mill in Ostrava Heights."
+            }
+          ]
+        }
+      ],
+      "llm_stats": {
+        "extractor": {
+          "calls": 722,
+          "cached_calls": 0,
+          "seconds": 773.872341699549,
+          "output_tokens": 94520
+        },
+        "verifier": {
+          "calls": 237,
+          "cached_calls": 0,
+          "seconds": 267.00554369948804,
+          "output_tokens": 10636
+        }
+      },
+      "diagnostics": {
+        "actions": {
+          "NEW_EVENT": 0,
+          "CORROBORATE": 117,
+          "UPDATE_PROGRESS": 1,
+          "REVISE_CONFLICT": 98
+        },
+        "rho_triggered": 134,
+        "rho_llm_flag": 69,
+        "rho_lexicon_flag": 76,
+        "retracted_count": 10,
+        "revised_count": 78,
+        "retraction_quotes_validated": 10,
+        "retraction_labels_rejected_without_verbatim_evidence": 0,
+        "routine_non_top1_matches": 0,
+        "routine_no_match_decisions": 3,
+        "rho_struct_probe_hits": 37,
+        "rho_struct_measure_hits": 12,
+        "rho_struct_date_only_hits": 25,
+        "stale_siblings_merged": 14,
+        "phase1_extraction_s": 714.9662,
+        "phase2_reconciliation_s": 275.3832,
+        "ce_time_s": 2.052
+      }
+    }
+  },
+  "paired_vs_full": {}
+}
