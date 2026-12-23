@@ -79,7 +79,7 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 Önceden yazılan ölçüte göre: hız **tuttu**. Grafın gerçek haberdeki katkısı **kanıtlanamadı** (grafsıza karşı p = 0,125; LLM-TLS'e karşı p = 0,29). Z3'ün ağırlıklı oylamaya üstünlüğü gerçek haberde yok, yalnızca çok kaynaklı uydurma testte var (p = 0,004). LLM-TLS süreleri ile CHRONOS sürelerinin çoğu eski koşulardandır.
 
-**v4.1** (`configs/revitls_fast_v41.yaml`) = v4 + `real_news_rules`. İstemler değişmediği için 5080'deki kayıtlı model yanıtlarıyla burada yeniden hesaplandı:
+**v4.1** (`configs/revitls_fast_v41.yaml`) = v4 + `real_news_rules`. İstemler değişmediği için 5080'deki kayıtlı model yanıtlarıyla burada yeniden hesaplandı (`scripts/replay_readings.py`):
 
 | | v4 | v4.1 |
 |---|---|---|
@@ -88,7 +88,7 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 | Uydurma zincir, düzeltme / kontrol | 76/80, 30/30 | 80/80, 30/30 |
 | Ağırlıklı oylama, gerçek haber | 6/15 | 10/15 |
 
-- **v4.1 sayıları kanıt değildir.** Kurallar bu vakalardaki hatalara bakılarak yazıldı; kanıt için sistemin görmediği yeni gerçek vakalar gerekir.
+- **v4.1 sayıları kanıt değildir.** Kurallar bu vakalardaki hatalara bakılarak yazıldı; kanıt için sistemin görmediği yeni gerçek vakalar gerekir (`docs/NATURAL2_PROTOCOL.md`).
 - v4, "iki dalga" kontrollerinin çoğunu şans eseri geçmişti: "7.429 kişi daha" ifadesini yeni toplam sanıp iki olayı birleştiriyor, puan eski sayının kalan kopyasından geliyordu.
 - v4'ün Crisis'te grafla gelen küçük Date-F1 artışı (0,147 -> 0,150) hatalı gün değişikliklerinden geliyordu. v4.1'de graf Crisis'te hiçbir şeyi değiştirmez, T17'de yalnızca `bpoil` konusunu değiştirir.
 

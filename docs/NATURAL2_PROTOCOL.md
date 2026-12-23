@@ -1,0 +1,23 @@
+# natural2: sistemin görmediği gerçek düzeltmeler
+
+24.12.2026'da, ENTITIES haberlerinden hiçbiri okunmadan yazıldı. Amaç: v4.1 kurallarını, onlara bakılarak yazılmamış vakalarda sınamak.
+
+**Kaynak.** ENTITIES (Gholipour Ghalandari ve Ifrim, ACL 2020): 47 konu, Guardian haberleri. Bağlantı: `github.com/complementizer/news-tls` README'si.
+
+**Dışarıda kalanlar.** `Bashar_al-Assad` ve `Michael_Jackson` konuları (T17/Crisis ile çakışır). Öteki konularda da BP sızıntısı, 2009 gribi, Irak (T17), Haiti, 2008 finans krizi ve 2011-2013 Mısır, Libya, Suriye, Yemen olayları.
+
+**Dondurulan sistem.** Kod `f5fc579`, ayar `configs/revitls_fast_v41.yaml`. Haberler okunduktan sonra kural, temizleyici ya da eşik değişmez. Değişirse bu test de geliştirme verisi olur.
+
+**Vaka seçimi.**
+1. Adaylar, düzeltme anlatan cümlelerin (revised, corrected, not X as first reported, down from, up from an earlier estimate...) bütün konularda aranmasıyla toplanır.
+2. Düzeltme: TEK olayın bir niceliği önce bir değerle verilmiş, sonra başka değerle değiştirilmiştir. Her değer en az bir ayrı haberde geçmelidir. Artan toplamlar düzeltme değildir.
+3. Akış `natural.py` içindeki `build_natural_suite` kurallarıyla, değiştirilmeden kurulur.
+4. Kontroller düzeltmeler kadar olur ve grafın bağlayabileceği türden seçilir: her tarihte doğru kalan artan toplamlar, "a further N" ekleri, aynı türden iki ayrı olay. İki değer de çizelgede kalmalıdır.
+5. Şüpheli vakalar, hiçbir sistem çalıştırılmadan, nedeniyle birlikte listelenir.
+6. Vaka listesi commit edilene kadar hiçbir sistem (grafsız sürüm ve kusursuz okuyucu dahil) bu akışlarda çalıştırılmaz.
+
+**Boyut.** Hedef 25-30 düzeltme ve benzer sayıda kontrol. McNemar için en az 6-0 fark gerekir. Tarama 15'ten az düzeltme verirse tanım genişletilmez; sonuç "güç yetersiz" diye raporlanır.
+
+**Başarı ölçütü.** Esas satır "Fast + Z3". (1) Hem grafsız sürümden hem LLM-TLS (7B)'den fazla düzeltme çözer, iki farkta da McNemar p < 0,05. (2) Şüpheliler çıkarılınca da ikisinden fazla çözer. (3) Grafsız sürüme göre en fazla 1 kontrol kaybeder. Z3 için aynı ölçüt ağırlıklı oylamaya karşı uygulanır. Tutmazsa "kanıtlanamadı" yazılır.
+
+**Koşu.** 5080'de bir kez, ayrı adla (`natural2`). `chains` ve `multisource` için raporlanacak v4.1 sayısı yeni tohumla alınır; 20261229'un hataları incelendi.
