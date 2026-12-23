@@ -29,7 +29,7 @@ from revitls.graph.builder import (
     is_negated,
     jaccard,
 )
-from revitls.graph.solver import FALSE, OCCURRED, Method, Solution, SolverClaim, solve
+from revitls.graph.solver import FALSE, OCCURRED, Method, Solution, SolverClaim, Weights, solve
 from revitls.pipeline.state_manager import _purge_stale_clauses
 from revitls.schemas import Article, EventState, EventStatus, ExtractedEvent, RevisionAction, RevisionRecord
 
@@ -38,6 +38,8 @@ READER_SYSTEM_PROMPT = (
     "Do not decide which report is right and do not use outside knowledge. Return valid JSON only."
 )
 DATE = "date"
+_NUMBER = re.compile(r"\d+(?:,\d{3})*(?:\.\d+)?")
+_RANGE = re.compile(r"\d[\d,.]*[^\d.;]{0,20}?(?:-|\u2013|\bto\b|\band\b)\s*\d")
 CERTAINTIES = ("unconfirmed", "reported", "official")
 
 
@@ -114,6 +116,28 @@ def mentions(text: str, value: str) -> bool:
     return bool(want) and want <= content_tokens(text)
 
 
+def _figure(raw: Any) -> str:
+    """The figure in a transcribed count, "" if there is none or more than one.
+
+    "5,000 barrels (210,000 gallons)" is 5000, the bracket being a conversion; "12,000 to 19,000 barrels" is the
+    range "12000 19000", which a text states only if it holds both ends.
+    """
+    text = re.sub(r"\([^)]*\)|\[[^\]]*\]", " ", str(raw))
+    m = _RANGE.search(text)
+    numbers = [n.replace(",", "") for n in _NUMBER.findall(text)]
+    if m and len(numbers) == 2:
+        return " ".join(numbers)
+    return numbers[0] if len(numbers) == 1 else ""
+
+
+def _is_addition(text: str, figure: str) -> bool:
+    """``text`` gives the figure only as an addition ("a further 7,429 people", "12 more bodies"), not as a new total."""
+    plain = re.sub(r"(?<=\d),(?=\d{3})", "", text)
+    given = len(re.findall(rf"(?<![\d.]){re.escape(figure)}(?![\d]|\.\d)", plain))
+    added = len(re.findall(rf"\b(?:further|another|additional|extra) {re.escape(figure)}\b|(?<![\d.]){re.escape(figure)} more\b", plain, re.I))
+    return added > 0 and added == given
+
+
 def _quoted_denial(quote: str, source: str) -> bool:
     """The quote is verbatim, negated, and the source sentence around it denies that the event happened."""
     q, text = _norm_ws(quote), _norm_ws(source)
@@ -158,6 +182,8 @@ class ClaimGraphReconciler:
 
     def __init__(self, cfg: GraphConfig, llm: Any, embedder: Any, state_mgr: Any) -> None:
         self.cfg, self.llm, self.embedder, self.state_mgr = cfg, llm, embedder, state_mgr
+        # (rejected figure, accepted figure, report that gave the rejected one), filled by settle()
+        self.outdated: list[tuple[str, str, str]] = []
         self.readings: dict[tuple[str, ...], list[dict[str, Any]]] = {}  # reused across resolvers
 
     def reconcile(
@@ -203,13 +229,14 @@ class ClaimGraphReconciler:
         """Read and solve each group, updating ``by_id`` and ``state_of`` in place."""
         method = method or self.cfg.resolver
         diag["resolver"] = method
+        self.outdated = []
         decisions: list[dict[str, Any]] = []
         for group in groups:
             members = [nodes[i] for i in sorted(group.nodes)]
             reading = self._read(members)
             diag["groups_unread"] += not reading  # invalid or empty model output
             problem, statements, quotes = self._problem(members, reading, "date" in group.kinds)
-            solution = solve(problem, method)
+            solution = solve(problem, method, Weights(contested_only=self.cfg.real_news_rules))
             outcome = self._apply(members, problem, solution, statements, quotes, by_id, state_of)
             diag[f"groups_{outcome}"] += 1
             if len({v for c in problem for v in c.values.items() if v[0] != OCCURRED}) or outcome != "consistent":
@@ -238,14 +265,23 @@ class ClaimGraphReconciler:
         self, members: list[ClaimNode], reading: list[dict[str, Any]], dates: bool = False
     ) -> tuple[list[SolverClaim], dict[int, str], dict[int, str]]:
         """Turn the model's transcription into solver claims, dropping anything the source text does not carry."""
-        rows: dict[int, dict[str, Any]] = {}
+        found: dict[int, dict[str, Any]] = {}
         for r in reading:
             try:
                 rid = int(r.get("id", -1))
             except (TypeError, ValueError):
                 continue
-            if 0 <= rid < len(members) and r.get("same_incident", True) is not False:
-                rows.setdefault(rid, r)
+            if 0 <= rid < len(members):
+                found.setdefault(rid, r)
+        corrects = {
+            i: {int(x) for x in r["corrects"] if str(x).isdigit() and int(x) < i and int(x) in found}
+            if isinstance(r.get("corrects"), list) else set() for i, r in found.items()
+        }
+        same = {i for i, r in found.items() if r.get("same_incident", True) is not False}
+        if not same and self.cfg.real_news_rules:
+            # "Another incident than the majority" cannot hold for every report. A report and what it corrects are one incident.
+            same = {i for a, targets in corrects.items() if targets for i in (a, *targets)}
+        rows = {i: r for i, r in found.items() if i in same}
         raw: dict[int, dict[str, str]] = {}
         quotes: dict[int, str] = {}
         for rid, r in rows.items():
@@ -262,7 +298,9 @@ class ClaimGraphReconciler:
                     values["cause"] = cause
                 counts = r.get("counts")
                 for noun, number in (counts.items() if isinstance(counts, dict) else ()):
-                    digits = re.sub(r"[^\d.]", "", str(number)).strip(".")
+                    digits = _figure(number) if self.cfg.real_news_rules else re.sub(r"[^\d.]", "", str(number)).strip(".")
+                    if digits and self.cfg.real_news_rules and _is_addition(source, digits):
+                        continue
                     if digits and mentions(source, digits):
                         values[f"count:{' '.join(sorted(content_tokens(str(noun))))}"] = digits
                 if dates and self.cfg.reader_dates:
@@ -292,10 +330,8 @@ class ClaimGraphReconciler:
             )
             if copy_of is None:
                 texts[rid] = toks
-            corrects = r.get("corrects") if isinstance(r.get("corrects"), list) else []
-            targets = {int(x) for x in corrects if str(x).isdigit() and int(x) < rid and int(x) in rows}
             # "Corrects" must mean a different claim: a report cannot correct one that asserts the same values.
-            targets = {t for t in targets if not raw[rid] or raw[t] != raw[rid]}
+            targets = {t for t in corrects[rid] if t in rows and (not raw[rid] or raw[t] != raw[rid])}
             certainty = str(r.get("certainty", "")).lower()
             problem.append(
                 SolverClaim(rid, rid, raw[rid], certainty if certainty in CERTAINTIES else "reported",
@@ -344,6 +380,7 @@ class ClaimGraphReconciler:
             self._merge(target, involved, summary, EventStatus.RETRACTED, members[winner.id], by_id, state_of)
             return "retracted"
 
+        by_claim = {c.id: c for c in problem}
         rejected: dict[str, set[str]] = defaultdict(set)
         for c in problem:
             for attr, val in c.values.items():
@@ -351,7 +388,22 @@ class ClaimGraphReconciler:
                     rejected[attr].add(val)
         if not rejected:
             return "consistent"
+        if self.cfg.real_news_rules and DATE in rejected and not any(
+            c.values.get(DATE) == solution.accepted[DATE] and any(by_claim[t].values.get(DATE) in rejected[DATE] for t in c.corrects)
+            for c in problem
+        ):
+            # Reports of one long event name different days without contradicting each other.
+            del rejected[DATE]
+            if not rejected:
+                return "consistent"
         accepted = {a: solution.accepted[a] for a in rejected}
+        if self.cfg.real_news_rules:
+            # "12,000" alone is no sign of an outdated text when the accepted figure is "12,000 to 19,000".
+            rejected = {a: {v for v in vals if not content_tokens(v) <= content_tokens(accepted[a])} for a, vals in rejected.items()}
+            self.outdated += [
+                (v, accepted[a], members[c.id].article.article_id)
+                for a, vals in rejected.items() if a.startswith("count:") for v in sorted(vals) for c in problem if c.values.get(a) == v
+            ]
 
         day = _iso(accepted.pop(DATE, None))
         wrong_days = {_iso(v) for v in rejected.get(DATE, ())}

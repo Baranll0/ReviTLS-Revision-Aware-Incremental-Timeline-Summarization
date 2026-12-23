@@ -1,0 +1,38 @@
+# ReviTLS-Fast v4.1 = revitls_fast.yaml plus the last graph switch, added after the first real-model run (outputs/v4).
+# The thresholds under "fast" were set on dev seed 20261228 and the natural cases, and are unchanged since v4.
+
+llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  model: "qwen2.5:7b-instruct-q4_K_M"
+  temperature: 0.0
+  max_tokens: 1024
+
+verifier_llm:
+  base_url: "http://localhost:11434/v1"
+  api_key: "ollama"
+  model: "qwen2.5:14b-instruct-q4_K_M"
+  temperature: 0.0
+  max_tokens: 2048                # the graph reader returns one record per report
+  stop_before_rationale: true     # skip the unused free-text explanation (decisions are generated before it)
+
+fast:
+  sentences_per_day: 2
+  articles_per_read: 100          # at most one model call per 100 articles (at least one per topic)
+  figure_sim: 0.08
+  link_sim: 0.2
+  strong_sim: 0.25
+  copy_sim: 0.75
+  links_per_sentence: 7
+  reader: "verifier"              # 14B; "extractor" = 7B
+
+graph:
+  enabled: true
+  resolver: "z3"                  # latest | majority | weighted: ablations on the same graph
+  window_days: 90
+  max_claims: 8                   # reports read together in one 14B call
+  same_text_jaccard: 0.60
+  reader_excerpt: "relevant"      # show the 14B the sentences about the claim, not the first 500 characters
+  news_links: true                # also link repeats of a disputed number and newsroom correction wording
+  reader_dates: true              # there is no Phase 2 to correct dates
+  real_news_rules: true           # see GraphConfig

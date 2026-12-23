@@ -65,6 +65,33 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ---
 
+## 24.12.2026 — v4 sonuçları ve v4.1
+
+**v4, RTX 5080 (`outputs/v4`, tohum 20261229):**
+
+| | Fast + Z3 | Grafsız | Ağırlıklı oylama | LLM-TLS (7B) | CHRONOS (7B) |
+|---|---|---|---|---|---|
+| Uydurma düzeltme (80) | 76 | 0 | 76 | 0 | 6 |
+| Çok kaynaklı uydurma (40) | 39 | 0 | 30 | 0 | 3 |
+| Gerçek haber (15) | 6 | 2 | 6 | 2 | 1 |
+| T17 toplam süre / Date-F1 | 151 sn / 0,566 | 11 sn / 0,566 | 151 sn / 0,566 | 2.125 sn / 0,487 | 256 sn / 0,268 |
+| Crisis toplam süre / Date-F1 | 160 sn / 0,150 | 31 sn / 0,147 | 160 sn / 0,150 | 7.203 sn / 0,120 | 234 sn / 0,031 |
+
+Önceden yazılan ölçüte göre: hız **tuttu**. Grafın gerçek haberdeki katkısı **kanıtlanamadı** (grafsıza karşı p = 0,125; LLM-TLS'e karşı p = 0,29). Z3'ün ağırlıklı oylamaya üstünlüğü gerçek haberde yok, yalnızca çok kaynaklı uydurma testte var (p = 0,004). LLM-TLS süreleri ile CHRONOS sürelerinin çoğu eski koşulardandır.
+
+**v4.1** (`configs/revitls_fast_v41.yaml`) = v4 + `real_news_rules`. İstemler değişmediği için 5080'deki kayıtlı model yanıtlarıyla burada yeniden hesaplandı:
+
+| | v4 | v4.1 |
+|---|---|---|
+| Gerçek haber, düzeltme / kontrol | 6/15, 10/11 | 10/15, 10/11 |
+| Çok kaynaklı, düzeltme / kontrol | 39/40, 19/20 | 39/40, 20/20 |
+| Uydurma zincir, düzeltme / kontrol | 76/80, 30/30 | 80/80, 30/30 |
+| Ağırlıklı oylama, gerçek haber | 6/15 | 10/15 |
+
+- **v4.1 sayıları kanıt değildir.** Kurallar bu vakalardaki hatalara bakılarak yazıldı; kanıt için sistemin görmediği yeni gerçek vakalar gerekir.
+- v4, "iki dalga" kontrollerinin çoğunu şans eseri geçmişti: "7.429 kişi daha" ifadesini yeni toplam sanıp iki olayı birleştiriyor, puan eski sayının kalan kopyasından geliyordu.
+- v4'ün Crisis'te grafla gelen küçük Date-F1 artışı (0,147 -> 0,150) hatalı gün değişikliklerinden geliyordu. v4.1'de graf Crisis'te hiçbir şeyi değiştirmez, T17'de yalnızca `bpoil` konusunu değiştirir.
+
 ## 23.12.2026 — ReviTLS-Fast (v4): hızlı sürüm (RTX 5080'de çalıştırılacak)
 
 Aşağıdaki v3.1 koşusunun yerine geçer; v3.1'i çalıştırmaya gerek yok.

@@ -22,7 +22,7 @@ from revitls.fast.select import DatedSentence, build_pools, document_frequency, 
 from revitls.graph.builder import (
     _CORRECTION, _NEWS_CORRECTION, ClaimNode, Component, ConflictEdge, cause_tokens, components, denies_occurrence, jaccard,
 )
-from revitls.graph.reconciler import ClaimGraphReconciler
+from revitls.graph.reconciler import ClaimGraphReconciler, mentions
 from revitls.graph.solver import Method
 from revitls.pipeline.cues import has_measure_conflict
 from revitls.pipeline.state_manager import EventStateManager
@@ -233,6 +233,7 @@ class FastReviTLS:
                     kept += 1
         used = {k for link in links for k in link[:2]} | set(self._votes)
         self.nodes = self._nodes([pool[k] for k in used])
+        self._pool = [pool[n.article.article_id] for n in self.nodes]
         self._home = self._file_copies(pool)
         index = {n.article.article_id: n.idx for n in self.nodes}
         edges = {ConflictEdge(index[a], index[b], kind, sim) for a, b, kind, sim, _ in links}
@@ -244,6 +245,22 @@ class FastReviTLS:
 
         self._n_groups = len(groups)
         self.groups = sorted(groups, key=priority, reverse=True)[: max(1, len(articles) // fast.articles_per_read)]
+
+    def _drop_repeats(self, by_id: dict[str, EventState]) -> int:
+        """Remove shown sentences that repeat a figure the solver rejected but that were not in the group it solved."""
+        unit = {u.key: u for u in self._pool}
+        dropped = 0
+        for cid, s in list(by_id.items()):
+            shown = [unit[a] for a in s.supporting_article_ids if a in self._votes]
+            if not shown or s.status != EventStatus.ACTIVE:
+                continue
+            for old, new, source in self.graph.outdated:
+                if (mentions(s.canonical_summary, old) and not mentions(s.canonical_summary, new)
+                        and max(_cosine(u.vector, unit[source].vector) for u in shown) >= self.cfg.fast.link_sim):
+                    del by_id[cid]
+                    dropped += 1
+                    break
+        return dropped
 
     # -- steps 3 and 4 ------------------------------------------------------------------------------------------
 
@@ -265,6 +282,7 @@ class FastReviTLS:
         if resolver:
             self.graph.settle(self.groups, self.nodes, by_id, state_of, resolver, diag)
             diag |= {"groups_found": self._n_groups, **{f"edges_{k}": n for k, n in self._found.items()}}
+            diag["repeats_dropped"] = self._drop_repeats(by_id)
         diag["seconds"] = round(time.perf_counter() - t0, 3)
         shown = [s for s in by_id.values() if any(a in self._votes for a in s.supporting_article_ids)]
         rank = {u.key: i for i, u in enumerate(self.visible)}

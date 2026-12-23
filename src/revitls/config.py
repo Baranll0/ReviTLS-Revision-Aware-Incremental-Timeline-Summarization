@@ -88,6 +88,10 @@ class GraphConfig(BaseModel):
     news_links: bool = False
     # Also ask the reader for the incident's day and correct it. Used by ReviTLS-Fast, which has no Phase 2.
     reader_dates: bool = False
+    # Rules added after the first run on real news (v4.1): ranges and bracketed conversions are figures; a report and
+    # the one it corrects are one incident; "a further 300" is no new total; only contested attributes add weight;
+    # a day moves only if a report corrects it; repeats of a rejected figure leave the timeline.
+    real_news_rules: bool = False
 
 
 class TimelineConfig(BaseModel):

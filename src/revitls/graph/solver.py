@@ -40,6 +40,7 @@ class Weights:
     correction: float = 3.0
     recency: float = 2.0
     extra_support: float = 0.25
+    contested_only: bool = False  # an attribute on which no two claims differ earns a claim no full weight
 
 
 @dataclass
@@ -57,14 +58,23 @@ def claim_weights(claims: list[SolverClaim], w: Weights) -> dict[int, int]:
         if c.corrects and c.certainty != "unconfirmed":
             score += w.correction
         raw[c.id] = 0.0 if c.copy_of is not None else score
+    given: dict[str, set[str]] = defaultdict(set)
+    for c in claims:
+        for attr, val in c.values.items():
+            given[attr].add(val)
+    contested = {a for a, vals in given.items() if len(vals) > 1}
     lead: dict[tuple[str, str], int] = {}
     for c in sorted(claims, key=lambda c: (-raw[c.id], c.id)):
         for key in c.values.items():
-            lead.setdefault(key, c.id)
+            if not (w.contested_only and contested) or key[0] in contested:
+                lead.setdefault(key, c.id)
     leaders = set(lead.values())
-    return {
-        c.id: round(100 * raw[c.id] * (1.0 if c.id in leaders or not c.values else w.extra_support)) for c in claims
-    }
+
+    def repeats(c: SolverClaim) -> bool:
+        """The claim only backs a value that a stronger claim already gives."""
+        return c.id not in leaders and any(not (w.contested_only and contested) or attr in contested for attr in c.values)
+
+    return {c.id: round(100 * raw[c.id] * (w.extra_support if repeats(c) else 1.0)) for c in claims}
 
 
 def solve(claims: list[SolverClaim], method: Method = "z3", weights: Weights | None = None) -> Solution:
