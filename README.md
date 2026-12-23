@@ -115,6 +115,31 @@ git push
 - `outputs\.llm_deterministic_cache.jsonl` varsa silmeyin, T17 aşamasını kısaltır.
 - `report` koşulduktan sonra ayar değiştirilmez. v2, 43/80 ile değil, aynı tohumdaki `frozen` koşusuyla karşılaştırılır.
 
+### 23.12.2026 13:53 — `v2` Çalıştırma Raporu & Notlar (`check`, `calibrate`, `tune`)
+
+* **Çalıştırma Zamanı:** `23.12.2026 11:41 – 13:39` (RTX 5080, 16 GB VRAM, `qwen2.5:7b-instruct-q4_K_M` + `qwen2.5:14b-instruct-q4_K_M`)
+* **1) `-Stage check` (`11:41 – 11:44`):** `40 passed` (`7.03s`), dry-run + 3 gerçek zincir (`outputs/dry/v2_real.json`, `91s`, `pos_resolved=0.5`) — **`Check OK`**.
+* **2) `-Stage calibrate` (`11:44`):** `probe_sim=0.7`, `probe_date_sim=0.85`, `sibling_sim=0.9`
+  - `repeat vs original (should merge, n=155)`: medyan **`0.96`**, **`%99 >= 0.9`** (> 0.90 ✅)
+  - `other news from same place vs original (must not merge, n=220)`: max **`0.63`**, **`%0 >= 0.9`** (< 0.90 ✅)
+* **3) `-Stage tune` (`11:45 – 13:39`, `seed 20261224`, Commit `9285a3c`):**
+
+| Konfigürasyon | Pozitif | Negatif | False Retr. | Süre (s) | Hızlanma | 14B Çağrı / Süre | Kazanım/Kayıp | $p$ (Holm) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
+| **`heldout_s1_frozen`** | 35/80 | 30/30 | 0 | 1021 | 1.00x | 388 / 407s | ref | — |
+| **`heldout_s1_v2`** (5 ayar birlikte) | 46/80 | 30/30 | 0 | **824** | **1.24x** | 279 / 206s | 20 / 9 | 0.246 |
+| **`heldout_s1_v2_siblings`** | **56/80** | 30/30 | 0 | 1020 | 1.00x | 388 / 405s | **21 / 0** | **0.000** |
+| **`heldout_s1_v2_probe`** | 35/80 | 30/30 | 0 | 1019 | 1.00x | 387 / 404s | 0 / 0 | 1.000 |
+| **`heldout_s1_v2_single`** | 27/80 | 30/30 | 0 | 1041 | 0.98x | 370 / 426s | 1 / 9 | 0.107 |
+| **`heldout_s1_v2_lexical`** | 35/80 | 30/30 | 0 | 933 | 1.09x | 289 / 317s | 0 / 0 | 1.000 |
+| **`heldout_s1_v2_norationale`** | 34/80 | 30/30 | 0 | 898 | 1.14x | 388 / 283s | 0 / 1 | 1.000 |
+
+* **Değerlendirme & Notlar:**
+  - **`siblings` (kardeş birleştirme):** Tek başına **`56/80` (+21/0, $p = 0.000$)** sağladı (`NUMERIC_FACT` explicit/implicit `10/10`, `DATE_CORRECTION` explicit `10/10`, `RETRACTION` explicit `9/10`).
+  - **`single` (tek çağrı):** `DATE_CORRECTION` başarımını düşürdüğü için (`10/10 → 6/10` ve `9/10 → 4/10`, `1/9` kayıp) zararlıdır; `report` öncesi kapatılmalıdır.
+  - **`lexical` & `norationale`:** `14B` süresini `407s → 317s / 283s` seviyesine düşürerek hız kazandırır (`lexical` sıfır kayıp, `norationale` yalnızca `0/1` fark).
+  - **Önerilen kesin `v2` kombinasyonu (`report` & `t17` için):** `siblings` + `lexical` + `norationale` (ve `single` kapalı).
+
 ## 23.11.2026 — RTX 5080 makinesinde çalıştırılacaklar
 
 Dal: `main`. Kod ve prompt'lar bu commit'ten sonra **değiştirilmemeli** (held-out suite ancak sistem dondurulmuşsa geçerli). Ayrıntı: [`docs/RUN_ON_5080.md`](docs/RUN_ON_5080.md).
