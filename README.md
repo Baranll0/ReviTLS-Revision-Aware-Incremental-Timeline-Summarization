@@ -65,6 +65,35 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ---
 
+## 23.12.2026 — ReviTLS v3: iddia grafı + Z3 (RTX 5080'de çalıştırılacak)
+
+v3 = `v2_final` + haberlerdeki iddiaların tipli çelişki grafı + hangi iddiaların birlikte geçerli kalacağını seçen Z3 çözücüsü.
+**Henüz 7B/14B modellerle ölçülmedi.** Tek komut:
+
+```powershell
+git fetch
+git checkout v3-graf
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\run_v3_5080.ps1 -Stage all
+```
+
+| Aşama | Ne yapar |
+|---|---|
+| `check` | Z3 yoksa kurar, testleri koşar, her türden bir olayı gerçek modellerle dener |
+| `tune` | Tohum 20261226: v2, v3 ve üç basit seçim kuralı. v3, v2'yi geçmezse ya da doğru haberi geri çekerse **koşu burada durur** |
+| `report` | Tohum 20261227: raporlanacak sonuç, LLM-TLS (7B) ile birlikte. Bir kez koşulur |
+| `compare` | Aynı tohumda ReviTLS v3, LLM-TLS (7B/14B) ve CHRONOS (7B/14B); yalnızca çizelge metnine göre puan |
+| `t17` | Gerçek haberde çizelge kalitesi (eski önbellek duruyorsa kısalır, silmeyin) |
+
+- **Yarıda kalırsa** aynı komutu yeniden çalıştırın; biten sistemler atlanır.
+- **`tune` durdurursa** ayar değiştirip `report` koşmayın; `outputs/v3` klasörünü gönderin.
+- **Bitince:** `git add outputs/v3`, `git commit -m "results: v3"`, `git push`.
+
+Sonuçları okurken:
+- v3, 20261224 ve 20261225 tohumlarının hatalarına bakılarak tasarlandı; "sonradan" yapılmış iyileştirme olarak raporlanmalı.
+- `multisource` testini çözücüyle birlikte biz yazdık. Z3'ün ne kattığını gösteren hedefli bir testtir, gerçek haber başarımı değildir.
+- Z3'ün katkısı `graph + latest / majority / weighted` satırlarıyla farkıdır; v2 ile fark grafın ve çözücünün toplam katkısıdır.
+
 ## 23.12.2026 — ReviTLS v2: RTX 5080 makinesinde çalıştırılacaklar
 
 Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. `check`, `calibrate` ve `tune` 23.12.2026'da koşuldu; `v2_final` sonuçları ve **sıradaki adım (`compare`) bu bölümün sonunda**. Aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).

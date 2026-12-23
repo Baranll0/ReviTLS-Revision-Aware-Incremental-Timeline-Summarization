@@ -81,7 +81,7 @@ switch ($Stage) {
     "compare" {
         Assert-CleanCode
         Invoke-Py scripts\run_chain_comparison.py --limit-cases 2 --output outputs/dry/chains_smoke.json --fresh
-        Invoke-Py scripts\run_chain_comparison.py --seed $ReportSeed --output outputs/v2/chains_s2.json
+        Invoke-Py scripts\run_chain_comparison.py --config configs/hybrid_revitls_v2_final.yaml --seed $ReportSeed --output outputs/v2/chains_s2.json
     }
     "timing" {
         # Quality numbers come from "report"; this repeats the same runs on an idle machine for the seconds only.

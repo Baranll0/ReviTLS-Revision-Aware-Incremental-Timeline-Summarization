@@ -67,6 +67,21 @@ class VerifierConfig(BaseModel):
     max_evidence_docs: int = 10
 
 
+class GraphConfig(BaseModel):
+    """v3 claim graph. Off by default, which leaves v2 and the frozen system unchanged."""
+
+    enabled: bool = False
+    # "z3" solves the constraints; the others are ablations on the same graph and extraction.
+    resolver: Literal["z3", "latest", "majority", "weighted"] = "z3"
+    sim: float = 0.65
+    window_days: int = Field(default=90, ge=0)
+    max_claims: int = Field(default=8, ge=2)  # bounded by the reader's context and output length
+    # A correction-worded claim is linked to at most this many similar earlier claims without a typed conflict.
+    correction_links: int = Field(default=3, ge=0)
+    # Cause sentences this alike name the same cause; article texts this alike are copies of one report.
+    same_text_jaccard: float = 0.60
+
+
 class TimelineConfig(BaseModel):
     default_num_dates: int = 20
     exclude_retracted: bool = True
@@ -83,6 +98,7 @@ class ReviTLSConfig(BaseModel):
     retrieval: RetrievalConfig = Field(default_factory=RetrievalConfig)
     verifier: VerifierConfig = Field(default_factory=VerifierConfig)
     timeline: TimelineConfig = Field(default_factory=TimelineConfig)
+    graph: GraphConfig = Field(default_factory=GraphConfig)
 
 
 def load_config(path: str | Path) -> ReviTLSConfig:

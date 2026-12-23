@@ -9,6 +9,7 @@ import numpy as np
 from tqdm.auto import tqdm
 
 from revitls.config import ReviTLSConfig
+from revitls.graph.reconciler import ClaimGraphReconciler
 from revitls.pipeline.classifier import ClassificationResult, RevisionClassifier
 from revitls.pipeline.cues import has_date_conflict, has_measure_conflict, has_revision_cue
 from revitls.pipeline.extractor import EventExtractor
@@ -115,6 +116,8 @@ class ReviTLSPipeline:
             overwrite_only=overwrite_only,
         )
         self.ranker = TimelineRanker(config.timeline)
+        self.graph = ClaimGraphReconciler(config.graph, active_verifier_llm, embedder, self.state_mgr)
+        self.stream_claims: tuple[list[Article], list[ExtractedEvent]] = ([], [])
         self._seen_articles: list[Article] = []
         self._cluster_seq = 0
         self._merged_into: dict[str, str] = {}
@@ -556,9 +559,10 @@ class ReviTLSPipeline:
         per_article_latencies: list[float] = []
         phase1_extraction_s = 0.0
         phase2_reconciliation_s = 0.0
+        claims: list[ExtractedEvent] = []
         if self.config.verifier_llm is not None and self.defer_phase2:
             # Algorithm 1 Two-Phase Schedule (Streaming Ingestion + Deferred Reconciliation):
-            claims: list[ExtractedEvent] = []
+            claims = []
 
             def timed_extract(art: Article) -> tuple[ExtractedEvent, float]:
                 t_art = time.perf_counter()
@@ -656,6 +660,7 @@ class ReviTLSPipeline:
             for article in s_bar:
                 t_art = time.perf_counter()
                 claim = self.extractor.extract(article)
+                claims.append(claim)
                 is_lex = self._is_lex_revision(article, claim)
                 is_llm = bool(claim.is_correction_or_update)
                 if self._is_revision_candidate(article, claim):
@@ -672,6 +677,12 @@ class ReviTLSPipeline:
                 )
 
         states = self.memory.all_states()
+        self.stream_claims = (ordered, claims)
+        graph_diag: dict[str, object] = {}
+        if self.config.graph.enabled:
+            # Phase 3: the graph sees every claim of the stream, including ones Phase 2 overwrote.
+            self.graph.readings.clear()
+            states, graph_diag = self.graph.reconcile(states, ordered, claims)
         if self.selection_mode == "corroboration":
             valid = [s for s in states if s.status != EventStatus.RETRACTED]
             top_k = num_dates or self.config.timeline.default_num_dates
@@ -754,6 +765,7 @@ class ReviTLSPipeline:
             "revised_count": len(revised_states),
             "retracted_count": len(retracted_states),
             "transition_records": transition_records,
+            **({"graph": graph_diag} if graph_diag else {}),
             "sample_revised": [
                 {
                     "date": s.event_date.isoformat() if s.event_date else "",

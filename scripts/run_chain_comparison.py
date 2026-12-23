@@ -1,4 +1,4 @@
-"""ReviTLS v2, LLM-TLS and CHRONOS on the correction suite, scored on the emitted timeline text only.
+"""ReviTLS, LLM-TLS and CHRONOS on the correction suite, scored on the emitted timeline text only.
 
 Differs from run_heldout_suite.py in two ways that matter for CHRONOS:
   * every chain is its own topic (CHRONOS retrieves a fixed number of articles per topic, so 110 unrelated
@@ -36,7 +36,7 @@ from revitls.pipeline.runner import ReviTLSPipeline  # noqa: E402
 from revitls.revisions.heldout import PLACES, SITES, HeldoutSpec, generate_heldout_suite  # noqa: E402
 from revitls.schemas import Article, TimelineEntry  # noqa: E402
 
-REFERENCE = "ReviTLS v2"
+REFERENCE = "ReviTLS"
 _DENIES = re.compile(
     r"\b(no|not|never|didn't|wasn't|false|untrue|den(?:y|ied|ies)|debunk\w*|retract\w*|refut\w*|rul(?:ed|ing) out|"
     r"incorrect\w*|unfounded)\b"

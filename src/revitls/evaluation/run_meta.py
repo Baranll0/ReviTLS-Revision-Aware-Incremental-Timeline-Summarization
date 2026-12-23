@@ -36,6 +36,8 @@ def switch_values(cfg: ReviTLSConfig) -> dict[str, Any]:
         "sibling_date_gap_days": rc.sibling_date_gap_days,
         "verifier_stop_before_rationale": verifier.stop_before_rationale,
         "parallel_requests": cfg.llm.parallel_requests,
+        # Only when on, so files written before v3 can still be resumed.
+        **({"graph": cfg.graph.model_dump()} if cfg.graph.enabled else {}),
     }
 
 
