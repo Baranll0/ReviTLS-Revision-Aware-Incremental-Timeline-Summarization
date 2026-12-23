@@ -16,6 +16,7 @@ from typing import Any
 import numpy as np
 
 from revitls.config import GraphConfig
+from revitls.fast.dates import explicit_dates, resolve_dates
 from revitls.graph.builder import (
     _CORRECTION,
     _SENTENCE,
@@ -36,6 +37,7 @@ READER_SYSTEM_PROMPT = (
     "You transcribe what news reports assert, so that a separate program can compare them. "
     "Do not decide which report is right and do not use outside knowledge. Return valid JSON only."
 )
+DATE = "date"
 CERTAINTIES = ("unconfirmed", "reported", "official")
 
 
@@ -66,7 +68,7 @@ def relevant_excerpt(text: str, claim: str, limit: int = 500) -> str:
     return " ".join(sents[i] for i in sorted(chosen)) or text[:limit]
 
 
-def _reader_prompt(nodes: list[ClaimNode], excerpt: str = "head") -> str:
+def _reader_prompt(nodes: list[ClaimNode], excerpt: str = "head", dates: bool = False) -> str:
     def shown(n: ClaimNode) -> str:
         return relevant_excerpt(n.article.content, n.claim.summary) if excerpt == "relevant" else n.article.content[:500]
 
@@ -85,12 +87,21 @@ def _reader_prompt(nodes: list[ClaimNode], excerpt: str = "head") -> str:
         "- cause: the cause this report itself now gives, copied word for word, else null. Never list a cause it rules out.\n"
         "- counts: object of measured noun -> number this report itself now gives, e.g. {\"injured workers\": \"120\"}; "
         "use the same noun for the same measure in every report; omit numbers it withdraws\n"
+        + ("- date: YYYY-MM-DD if this report itself now gives the day the incident took place, else null\n" if dates else "")
+        +
         "- certainty: unconfirmed (rumour, social media, early speculation), reported (attributed or relayed), or official "
         "(a named authority, investigation or final report states it)\n"
         "- corrects: list of ids of earlier reports that this report explicitly corrects, denies, retracts or withdraws, else []\n"
         "- statement: one sentence with what this report says is true now, without mentioning any replaced or ruled-out value\n"
         "Return JSON: {\"reports\": [ ... ]}."
     )
+
+
+def _iso(value: Any) -> date | None:
+    try:
+        return date.fromisoformat(str(value)[:10])
+    except ValueError:
+        return None
 
 
 def _norm_ws(text: str) -> str:
@@ -158,10 +169,7 @@ class ClaimGraphReconciler:
     ) -> tuple[list[EventState], dict[str, Any]]:
         """Return the surviving states and diagnostics. ``states`` are modified in place."""
         t0 = time.perf_counter()
-        method = method or self.cfg.resolver
         diag: dict[str, Any] = defaultdict(int)
-        diag["resolver"] = method
-        decisions: list[dict[str, Any]] = []
         nodes = [ClaimNode(i, a, c) for i, (a, c) in enumerate(zip(articles, claims))]
         by_id = {s.cluster_id: s for s in states}
         state_of = {aid: s.cluster_id for s in states for aid in s.supporting_article_ids}
@@ -179,11 +187,28 @@ class ClaimGraphReconciler:
                 diag[f"edges_{e.kind}"] += 1
             groups = components(nodes, edges, state_of, self.cfg)
         diag["build_s"] = round(time.perf_counter() - t0, 3)
+        self.settle(groups, nodes, by_id, state_of, method, diag)
+        diag["seconds"] = round(time.perf_counter() - t0, 3)
+        return list(by_id.values()), dict(diag)
+
+    def settle(
+        self,
+        groups: list[Component],
+        nodes: list[ClaimNode],
+        by_id: dict[str, EventState],
+        state_of: dict[str, str],
+        method: Method | None,
+        diag: dict[str, Any],
+    ) -> None:
+        """Read and solve each group, updating ``by_id`` and ``state_of`` in place."""
+        method = method or self.cfg.resolver
+        diag["resolver"] = method
+        decisions: list[dict[str, Any]] = []
         for group in groups:
             members = [nodes[i] for i in sorted(group.nodes)]
             reading = self._read(members)
             diag["groups_unread"] += not reading  # invalid or empty model output
-            problem, statements, quotes = self._problem(members, reading)
+            problem, statements, quotes = self._problem(members, reading, "date" in group.kinds)
             solution = solve(problem, method)
             outcome = self._apply(members, problem, solution, statements, quotes, by_id, state_of)
             diag[f"groups_{outcome}"] += 1
@@ -195,14 +220,12 @@ class ClaimGraphReconciler:
                     "accepted": solution.accepted, "outcome": outcome,
                 })
         diag["groups"] = len(groups)
-        diag["seconds"] = round(time.perf_counter() - t0, 3)
         diag["decisions"] = decisions
-        return list(by_id.values()), dict(diag)
 
     def _read(self, members: list[ClaimNode]) -> list[dict[str, Any]]:
         key = tuple(m.article.article_id for m in members)
         if key not in self.readings:
-            prompt, default = _reader_prompt(members, self.cfg.reader_excerpt), {"reports": []}
+            prompt, default = _reader_prompt(members, self.cfg.reader_excerpt, self.cfg.reader_dates), {"reports": []}
             if hasattr(self.llm, "complete_json_safe"):
                 data = self.llm.complete_json_safe(READER_SYSTEM_PROMPT, prompt, default)
             else:
@@ -212,7 +235,7 @@ class ClaimGraphReconciler:
         return self.readings[key]
 
     def _problem(
-        self, members: list[ClaimNode], reading: list[dict[str, Any]]
+        self, members: list[ClaimNode], reading: list[dict[str, Any]], dates: bool = False
     ) -> tuple[list[SolverClaim], dict[int, str], dict[int, str]]:
         """Turn the model's transcription into solver claims, dropping anything the source text does not carry."""
         rows: dict[int, dict[str, Any]] = {}
@@ -242,6 +265,10 @@ class ClaimGraphReconciler:
                     digits = re.sub(r"[^\d.]", "", str(number)).strip(".")
                     if digits and mentions(source, digits):
                         values[f"count:{' '.join(sorted(content_tokens(str(noun))))}"] = digits
+                if dates and self.cfg.reader_dates:
+                    day = _iso(r.get("date"))
+                    if day and day in resolve_dates(source, members[rid].article.publish_date):
+                        values[DATE] = day.isoformat()
                 if r.get("occurred") is True or values:
                     values[OCCURRED] = "true"
             raw[rid] = values
@@ -249,7 +276,7 @@ class ClaimGraphReconciler:
         nouns = _group_values([a[6:] for _, v in sorted(raw.items()) for a in v if a.startswith("count:") and a[6:]])
         for rid, v in raw.items():
             raw[rid] = {f"count:{nouns[a[6:]]}" if a[6:] in nouns and a.startswith("count:") else a: x for a, x in v.items()}
-        for attr in sorted({a for v in raw.values() for a in v if a != OCCURRED}):
+        for attr in sorted({a for v in raw.values() for a in v if a not in (OCCURRED, DATE)}):
             rep = _group_values([v[attr] for _, v in sorted(raw.items()) if attr in v])
             for v in raw.values():
                 if attr in v:
@@ -325,16 +352,24 @@ class ClaimGraphReconciler:
         if not rejected:
             return "consistent"
         accepted = {a: solution.accepted[a] for a in rejected}
-        stale_values = [v for vals in rejected.values() for v in vals]
+
+        day = _iso(accepted.pop(DATE, None))
+        wrong_days = {_iso(v) for v in rejected.get(DATE, ())}
+        stale_values = [v for a, vals in rejected.items() if a != DATE for v in vals]
 
         def clean(text: str) -> bool:
-            return all(mentions(text, v) for v in accepted.values()) and not any(mentions(text, v) for v in stale_values)
+            return (
+                all(mentions(text, v) for v in accepted.values())
+                and not any(mentions(text, v) for v in stale_values)
+                and not (day and wrong_days & explicit_dates(text, day))
+            )
 
         live = [s for s in involved if s.status != EventStatus.RETRACTED]
-        stale = [s for s in live if any(mentions(s.canonical_summary, v) for v in stale_values)]
+        stale = [s for s in live if any(mentions(s.canonical_summary, v) for v in stale_values) or s.event_date in wrong_days]
         if not stale and any(clean(s.canonical_summary) for s in live):
             return "consistent"
-        winners = [c for c in problem if c.id in solution.claims and all(c.values.get(a) == v for a, v in accepted.items())]
+        winners = [c for c in problem if c.id in solution.claims and all(c.values.get(a) == v for a, v in accepted.items())
+                   and (day is None or c.values.get(DATE) == day.isoformat())]
         # Newest first: the last report carrying the accepted values is the best worded for the timeline.
         for winner in reversed(winners):
             target = state_for(winner.id)
@@ -343,7 +378,7 @@ class ClaimGraphReconciler:
             options = [target.canonical_summary, statements.get(winner.id, ""), members[winner.id].claim.summary]
             for text in options + [_purge_stale_clauses(o) for o in options]:
                 if clean(text):
-                    self._merge(target, stale, text, EventStatus.REVISED, members[winner.id], by_id, state_of)
+                    self._merge(target, stale, text, EventStatus.REVISED, members[winner.id], by_id, state_of, day)
                     return "revised"
         return "no_clean_text"
 
@@ -356,12 +391,13 @@ class ClaimGraphReconciler:
         source: ClaimNode,
         by_id: dict[str, EventState],
         state_of: dict[str, str],
+        day: date | None = None,
     ) -> None:
         dates: list[date] = [s.event_date for s in [target, *others] if s.event_date]
         previous, previous_date = target.canonical_summary, target.event_date
         target.canonical_summary, target.status = summary, status
         # Keep a date Phase 2 corrected; otherwise
-        target.event_date = _corrected_date([target, *others]) or min(dates, default=target.event_date)  # the incident's date, not the correction's
+        target.event_date = day or _corrected_date([target, *others]) or min(dates, default=target.event_date)  # the incident's date, not the correction's
         for other in others:
             if other is target:
                 continue

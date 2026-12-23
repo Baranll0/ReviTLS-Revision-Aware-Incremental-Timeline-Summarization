@@ -23,7 +23,7 @@ def git_commit() -> str:
 
 def _graph_values(cfg: ReviTLSConfig) -> dict[str, Any]:
     values = cfg.graph.model_dump()
-    for key, default in (("reader_excerpt", "head"), ("news_links", False)):
+    for key, default in (("reader_excerpt", "head"), ("news_links", False), ("reader_dates", False)):
         if values[key] == default:  # the only behaviour when the v3 files were written
             del values[key]
     return values

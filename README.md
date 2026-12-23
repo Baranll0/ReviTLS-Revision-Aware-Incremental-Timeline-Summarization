@@ -65,6 +65,46 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ---
 
+## 23.12.2026 — ReviTLS-Fast (v4): hızlı sürüm (RTX 5080'de çalıştırılacak)
+
+Aşağıdaki v3.1 koşusunun yerine geçer; v3.1'i çalıştırmaya gerek yok.
+
+```powershell
+git fetch
+git checkout v4-hizli
+powershell -ExecutionPolicy Bypass -File scripts\run_v4_5080.ps1 -Stage all
+git add outputs/v4
+git commit -m "results: v4 fast"
+git push
+```
+
+Süre tahmini (ölçülmedi): yaklaşık 1,5 saat. Yarıda kalırsa aynı komut kaldığı yerden sürer. Koşu durursa ayar ya da kod değiştirmeyin, `outputs/v4` klasörünü gönderin.
+
+**Nasıl çalışıyor?** Eski sürümler her haberi 7B'ye okutuyordu. Hızlı sürüm:
+
+1. Günleri ve cümleleri modelsiz seçer: en çok haberin andığı günler, her gün için en merkezî iki cümle.
+2. Seçilen cümlelerle çelişen haberleri modelsiz bağlar (inkâr, sayı, neden, tarih, düzeltme ifadesi).
+3. Yalnızca çelişen grupları 14B'ye okutur; en fazla 100 haberde bir çağrı (konu başına en az bir).
+4. Hangi iddianın geçerli olduğunu Z3 seçer, çizelgeyi korumalı biçimde düzeltir.
+
+**Bu bilgisayarda ölçülenler (2. adıma kadar, model çağrısı yok):**
+
+| | Date-F1 | Concat-R1 | Concat-R2 | Align-R1 | Align-R2 |
+|---|---|---|---|---|---|
+| T17, grafsız hızlı sürüm | 0,566 | 0,421 | 0,128 | 0,116 | 0,029 |
+| T17, LLM-TLS (7B) | 0,487 | 0,369 | 0,109 | 0,099 | 0,022 |
+| Crisis, grafsız hızlı sürüm | 0,147 | 0,246 | 0,058 | 0,038 | 0,009 |
+| Crisis, LLM-TLS (7B) | 0,120 | 0,236 | 0,057 | 0,040 | 0,010 |
+
+**Sonuçları okurken:**
+
+- Standart ölçütlerdeki kazanç gün ve cümle seçiminden gelir, graftan ya da Z3'ten değil. Gün saymak bilinen bir yöntemdir (DATEWISE ailesi); katkı olarak sunulmamalı. "Fast, no graph" satırı bu yüzden tabloda.
+- Hızlı sürüm gün başına iki cümle verir, LLM-TLS bir özet cümlesi. Tek cümleyle T17 Date-F1 aynıdır (0,566), Concat-R1 0,350'dir.
+- Gün puanlayıcısı T17'de sekiz seçenek görüldükten sonra seçildi (0,529-0,569 aralığı). Günde iki cümle, T17 ve Crisis sonuçları görüldükten sonra seçildi.
+- Bağ eşikleri 20261228 tohumunda ve `natural` vakalarında ayarlandı. `chains` ve `multisource` 20261229 tohumuyla koşulur; bu tohum hiç kullanılmadı, ama cümle kalıpları önceki tohumlarla aynıdır.
+- Kısa zincirlerde bir 14B çağrısı LLM-TLS'in tamamından uzun sürebilir; hız iddiası T17 ve Crisis içindir. `7B reader` satırı daha hızlı seçeneği ölçer.
+- Z3'ün ağırlıklı oylamaya üstünlüğü yalnızca `multisource` içindeki "withdrawn" türünde beklenir.
+
 ## 23.12.2026 — ReviTLS v3.1: gerçek haberle test (RTX 5080'de çalıştırılacak)
 
 Üç şey ölçülür: gerçek haberlerdeki düzeltmeler, T17 çizelge kalitesi, yeni tohumda düzeltme testi.

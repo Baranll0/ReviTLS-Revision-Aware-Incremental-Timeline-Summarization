@@ -86,6 +86,8 @@ class GraphConfig(BaseModel):
     # Also link reports that repeat a disputed number, and recognise newsroom wording such as "up from an
     # earlier estimate of". Needed on real news, where outlets go on printing the old figure.
     news_links: bool = False
+    # Also ask the reader for the incident's day and correct it. Used by ReviTLS-Fast, which has no Phase 2.
+    reader_dates: bool = False
 
 
 class TimelineConfig(BaseModel):
@@ -97,7 +99,23 @@ class TimelineConfig(BaseModel):
     w_slots: float = 0.30
 
 
+class FastConfig(BaseModel):
+    """ReviTLS-Fast: days and sentences are chosen without a model; the model reads only conflicting reports."""
+
+    sentences_per_day: int = Field(default=2, ge=1)
+    # Conflict groups the model may read: one per this many articles, at least one.
+    articles_per_read: int = Field(default=100, ge=1)
+    # tf-idf cosines between two sentences, numbers excluded.
+    figure_sim: float = 0.08  # figures for the same noun, the later report worded as a correction
+    link_sim: float = 0.25  # any other conflict
+    strong_sim: float = 0.35  # figures or dates of reports that carry no correction wording
+    copy_sim: float = 0.75  # the same report repeated
+    links_per_sentence: int = Field(default=7, ge=1)
+    reader: Literal["verifier", "extractor"] = "verifier"  # 14B or 7B
+
+
 class ReviTLSConfig(BaseModel):
+    fast: FastConfig = Field(default_factory=FastConfig)
     llm: LLMConfig = Field(default_factory=LLMConfig)
     verifier_llm: LLMConfig | None = None
     embedding: EmbeddingConfig = Field(default_factory=EmbeddingConfig)
