@@ -28,6 +28,8 @@ outputs/*
 !outputs/v3/
 !outputs/v31/
 !outputs/v4/
+!outputs/v41/
+!outputs/v42/
 !outputs/final/*.csv
 !outputs/final/*.md
 checkpoints/
