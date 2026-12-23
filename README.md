@@ -89,13 +89,13 @@ Modelsiz kısım, bu bilgisayarda (`scripts/eval_selection.py`; her referans iç
 |---|---|---|---|---|---|---|
 | **ENTITIES, ayrılmış 22 konu** | 0,189 | 0,204 (p = 0,31) | 0,046 | 0,055 (p = 0,004) | 0,386 | 0,386 |
 | Crisis, 22 referans (geliştirme) | 0,305 | 0,332 | 0,072 | 0,093 | 0,423 | 0,456 |
-| T17, 19 referans (geliştirme) | 0,552 | 0,558 | 0,134 | 0,143 | 0,467 | 0,450 |
+| T17, 19 referans (geliştirme) | 0,552 | 0,558 | 0,134 | 0,139 | 0,467 | 0,450 |
 
 - Kanıt sayılabilecek satır ilkidir: v4.2 o konularda ayarlar donduktan sonra bir kez ölçüldü. Önceden seçilen esas ölçü Date-F1'di ve artışı **gösterilemedi** (p = 0,31). Align-R1 artışı ikincil bir bulgudur. Sonradan yapılan tek değişiklik (cümle önceliği yalnızca uzun derlemlerde) bu satırı bayt bayt aynı bırakıyor.
 - Yayımlanmış Date-F1 (LLM-TLS makalesi, Tablo 5): DATEWISE T17 0,544, Crisis 0,295, ENTITIES 0,205; LLM-TLS ENTITIES 0,242-0,254. Bizim ENTITIES satırımız 22 konu, onlarınki 47 konu; yan yana yalnızca yaklaşık okunabilir. ROUGE sayılarımız kendi uygulamamızdır, yayınlarla kıyaslanamaz.
 - `run_fast.py` tablosu konu başına tek çizelge üretir; yukarıdaki tabloyla aynı satıra yazılamaz.
 - **Başarı ölçütü (koşudan önce yazıldı).** `natural2`: protokoldeki ölçüt; 12 düzeltme olduğu için sonuç ne çıkarsa çıksın "güç yetersiz" diye verilir. `entities` ve `crisis`: Date-F1 ortalaması yerel LLM-TLS (7B)'den yüksek ve toplam süre daha kısa. Bir ölçüt tutmazsa yazılır.
-- v4.2'nin T17'de Concat-R1'i düşüktür (p = 0,02).
+- v4.2'nin T17'de Concat-R1'i düşüktür (p = 0,006).
 - `--reference-sentences` ile Fast günde birden çok cümle yazar, LLM-TLS ve CHRONOS bir. Metin ölçütlerinde onlarla yalnızca "1 sentence" satırı karşılaştırılmalı; Date-F1 doğrudan karşılaştırılabilir.
 
 **Eski Crisis puanlarının ara düzeltmesi.** Boş referanslarda her sistem tam 0 aldığı için konu puanı, referans sayısı / dolu referans sayısı ile çarpılarak kesin düzeltilir. Çizelge uzunluğu hâlâ eski, kısa değerdir; bu yüzden asıl sonuç 5080'deki `crisis` koşusudur.
