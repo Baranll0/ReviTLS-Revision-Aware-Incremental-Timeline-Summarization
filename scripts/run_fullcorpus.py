@@ -18,6 +18,7 @@ import json
 import statistics
 import sys
 import time
+from copy import deepcopy
 from pathlib import Path
 from typing import Any, Callable
 
@@ -105,6 +106,33 @@ def system_factories(
     }
 
 
+GRAPH_SYSTEM = "ReviTLS (Dual-Scale)"
+GRAPH_ABLATION = {"ReviTLS (graph + weighted)": "weighted", "ReviTLS (graph + latest)": "latest", "ReviTLS (graph + majority)": "majority"}
+NO_GRAPH = "ReviTLS (no graph)"
+
+
+def run_graph_ablation(cfg: ReviTLSConfig, llm_7b: Any, llm_14b: Any, embedder: Any, articles: list[Article], num_dates: int,
+                       bonus: Callable[[], float]) -> dict[str, tuple[Any, Any, float, dict[str, Any]]]:
+    """Phases 1 and 2 once, then the graph with every resolver on copies of the same states and readings."""
+    base_cfg = cfg.model_copy(deep=True)
+    base_cfg.graph.enabled = False
+    pipe = ReviTLSPipeline(base_cfg, llm=llm_7b, embedder=embedder, verifier_llm=llm_14b)
+    t0 = time.perf_counter()
+    timeline, states = pipe.run_stream(articles, num_dates=num_dates)
+    base_s = time.perf_counter() - t0 + bonus()
+    out = {NO_GRAPH: (timeline, deepcopy(states), base_s, dict(pipe.last_diagnostics))}
+    pipe.graph.cfg = cfg.graph
+    ordered, claims = pipe.stream_claims
+    graph_s = 0.0
+    for name, resolver in {GRAPH_SYSTEM: "z3", **GRAPH_ABLATION}.items():
+        before, t0 = bonus(), time.perf_counter()
+        final, diag = pipe.graph.reconcile(deepcopy(states), ordered, claims, resolver)  # type: ignore[arg-type]
+        if name == GRAPH_SYSTEM:
+            graph_s = time.perf_counter() - t0 + bonus() - before  # the only pass that calls the model
+        out[name] = (pipe.ranker.build_timeline(final, num_dates=num_dates), final, base_s + graph_s, {"graph": diag})
+    return out
+
+
 def load_articles(path: Path) -> list[Article]:
     """Articles with unique ids.
 
@@ -150,6 +178,8 @@ def main() -> None:
     ap.add_argument("--output", type=Path, default=Path("outputs/final/summary.json"))
     ap.add_argument("--systems", default="", help="comma-separated subset (default: MAIN_SYSTEMS)")
     ap.add_argument("--ablations", action="store_true", help="add component ablations (T17 only)")
+    ap.add_argument("--graph-ablation", action="store_true",
+                    help=f"run {GRAPH_SYSTEM} without the graph and with every resolver, sharing Phases 1-2")
     ap.add_argument("--topics", default="", help="comma-separated topic filter, e.g. bpoil,egypt")
     ap.add_argument("--fresh", action="store_true")
     args = ap.parse_args()
@@ -210,12 +240,23 @@ def main() -> None:
                 if hasattr(llm, "virtual_elapsed_bonus"):
                     llm.virtual_elapsed_bonus = 0.0
                     llm.reset_stats()
-            runner = factories[name]()
-            t0 = time.perf_counter()
-            timeline, final_states = runner.run_stream(articles, num_dates=target_l)
-            elapsed = time.perf_counter() - t0 + sum(
-                getattr(llm, "virtual_elapsed_bonus", 0.0) for llm in {id(llm_7b): llm_7b, id(llm_14b): llm_14b}.values()
-            )
+
+            def bonus() -> float:  # time that cached answers took when they were first generated
+                return sum(getattr(llm, "virtual_elapsed_bonus", 0.0) for llm in {id(llm_7b): llm_7b, id(llm_14b): llm_14b}.values())
+
+            runner = None
+            if args.graph_ablation and name == GRAPH_SYSTEM:
+                variants = run_graph_ablation(cfg_dual, llm_7b, llm_14b, embedder, articles, target_l, bonus)
+                for other, (tl, st, secs, dg) in variants.items():
+                    if other != name:
+                        per_topic[other] = {**score_timeline(tl, refs), "time_s": secs, "n_states": len(st), "diagnostics": slim_diagnostics(dg),
+                                            "timeline": [f"{e.event_date} {e.summary}" for e in tl]}
+                timeline, final_states, elapsed, graph_only = variants[name]
+            else:
+                runner = factories[name]()
+                t0 = time.perf_counter()
+                timeline, final_states = runner.run_stream(articles, num_dates=target_l)
+                elapsed = time.perf_counter() - t0 + bonus()
             res = score_timeline(timeline, refs)
             ref_dates = {d for r in refs for d, _ in r}
             res.update(
@@ -231,7 +272,9 @@ def main() -> None:
                 }
             )
             res["llm_stats"] = {"extractor": dict(llm_7b.stats), "verifier": dict(llm_14b.stats)}
-            diag = getattr(runner, "last_diagnostics", None)
+            diag = getattr(runner, "last_diagnostics", None) if runner else graph_only
+            if runner is None:
+                res["timeline"] = [f"{e.event_date} {e.summary}" for e in timeline]
             if diag:
                 res["diagnostics"] = slim_diagnostics(diag)
             per_topic[name] = res

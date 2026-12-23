@@ -81,12 +81,15 @@ Sonra, gece boyu bırakılabilecek ayrı koşu (Crisis, 4 konu; konu başına sa
 powershell -ExecutionPolicy Bypass -File scripts\run_v31_5080.ps1 -Stage crisis
 ```
 
+Süre tahmini (ölçülmedi, eski koşulardan hesaplandı): `all` 7B önbelleği duruyorsa yaklaşık 8-10 saat, yoksa 15 saati aşabilir; `crisis` 16 saate kadar.
+
 Yarıda kalan koşu aynı komutla sürer. `outputs\.llm_deterministic_cache.jsonl` silinmesin. Bitince `outputs/v31` push'lanır; sonuç kötü çıksa da ayar değiştirilmez.
 
 **v3'ten farkı**
 - Haber numaraları tekilleştirildi. T17 syria'da 235, libya'da 320 numara iki farklı habere aitti ve ReviTLS birinin kararını diğerine uyguluyordu. Eski ReviTLS T17 sayıları (dondurulmuş, v2, v3) bu iki konuda hatadan etkilenmiştir.
 - 14B okuyucu, uzun haberin ilk 500 karakteri yerine iddiayla ilgili cümlelerini görür.
 - Graf, düzeltmeden sonra eski sayıyı yineleyen haberi de çelişki grubuna alır ve haber dilindeki düzeltme kalıplarını tanır.
+- `check` aşaması, uzun koşulardan önce grafın gerçek haberlerde eski ve yeni değeri bağlayıp bağlamadığını ölçer (`outputs/v31/links.json`); hiç bağlamıyorsa durur.
 - Yapısal sonda için üç aday (loose, strict, off) koşulur; hangisinin kalacağını önceden yazılmış kural seçer (`scripts/select_v31.py`).
 
 **Gerçek düzeltme testi** (`src/revitls/revisions/natural.py`): T17 ve Crisis haberlerinden 15 gerçek düzeltme ve 11 "iki ayrı olay" kontrolü. Metin ve tarihler gerçek; vaka seçimi ve kısaltma bizim. Vakaları okumak için:
@@ -98,6 +101,9 @@ Yarıda kalan koşu aynı komutla sürer. `outputs\.llm_deterministic_cache.json
 **Sonuçları yazarken belirtilecekler**
 - v3.1'in graf kuralları bu 15 vakaya bakılarak geliştirildi (sistem çıktısına değil, haberlere ve kusursuz okuyucu denemesine). Bu yüzden test bağımsız bir sınav değil, geliştirme verisidir. T17 de seçimde kullanıldığı için geliştirme verisidir. Dokunulmamış doğrulama Crisis bütün korpus koşusudur; ancak vakaların çoğu Crisis konularından alınmıştır.
 - Kusursuz okuyucu varsayımıyla (olay benzerliği de verilmiş) tavan: graf + Z3 9/15, ağırlıklı oylama 9/15, en yeni 6/15, çoğunluk 4/15. Yani bu testte Z3'ün ağırlıklı oylamaya üstünlüğü beklenmez.
+- **Başarı ölçütü (sonuçlar gelmeden yazıldı).** Esas satır, `select` hangi adayı seçerse onun "graph + Z3" satırıdır. "Graf gerçek haberde işe yarıyor" ancak şu üçü birden tutarsa söylenir: (1) 15 düzeltmede hem grafsız ReviTLS'ten hem LLM-TLS (7B)'den fazla çözer ve iki farkta da McNemar p < 0,05; (2) şüpheli 4 vaka çıkarılınca (kalan 11) yine ikisinden fazla çözer; (3) grafsız sürüme göre en fazla 1 kontrol kaybeder. Z3 için aynı ölçüt, ağırlıklı oylamaya karşı uygulanır. Tutmazsa "kanıtlanamadı" yazılır.
+- Vaka listesi donduruldu. Şüpheli 4 vaka ve nedenleri `natural.py` içindeki `DOUBTFUL` listesindedir. `n_copts_football` kontrolünde olaylar 90 günden uzak olduğu için graf ona zaten dokunamaz.
+- T17 ve Crisis'te esas satır graf + Z3'tür; grafsız sürüm ve diğer çözücüler yanında verilir. Graf standart ölçütü düşürürse bu da yazılır.
 - 15 vaka azdır; vakaların etiketleri bir insan tarafından denetlenmelidir. CHRONOS bizim yerel uyarlamamızdır.
 
 ## 23.12.2026 — ReviTLS v3: iddia grafı + Z3 (RTX 5080'de çalıştırılacak)

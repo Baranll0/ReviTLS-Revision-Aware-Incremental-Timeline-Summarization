@@ -42,7 +42,7 @@ class Value:
 
     def said_in(self, text: str) -> bool:
         return bool(re.search(self.about, text, re.I)) and bool(
-            re.search(rf"(?<![\d,.])(?<!\d )(?:{self.number})(?!\d|,\d|\.\d)", text, re.I)
+            re.search(rf"(?<![\w,.])(?<!\d )(?:{self.number})(?!\w|,\d|\.\d)", text, re.I)
         )
 
 
@@ -99,6 +99,14 @@ CASES = (
     _two("n_football_abbasiya", "crisis/egypt", (r"7[0-9]", r"soccer|football|Port Said", "2012-02-01", "2012-02-05"), (r"(?:11|20)", _KILL, "2012-05-02", "2012-05-05")),
     _two("n_majer_sirte", "crisis/libya", (r"85", r"NATO|Zlitan|Majer", "2011-08-09", "2011-08-12"), (r"53", r"Sirte|bod(?:y|ies)|execut", "2011-10-23", "2011-10-27")),
 )
+
+# Named before any system was run: cases whose two figures may not measure exactly the same thing.
+DOUBTFUL = {
+    "libya_war_dead": "all deaths against rebel supporters only, 16 months apart",
+    "syria_displaced": "a number that also grows over time",
+    "cairo_guard": "the late 42 is the Brotherhood's own count",
+    "beirut_bomb": "one article carries the corrected figure",
+}
 
 _TREEBANK = {"-LRB-": "(", "-RRB-": ")", "``": '"', "''": '"', "\\/": "/"}
 

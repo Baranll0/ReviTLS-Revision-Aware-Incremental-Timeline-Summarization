@@ -6,6 +6,8 @@
 Each case is its own article stream. Scoring reads only the text of the emitted timeline:
   correction  the new value is there and no entry gives the old value alone;
   control     the figures of both events are there.
+Results are also given without the cases listed in natural.DOUBTFUL. --diagnose needs only the 7B model and the
+embedder: it shows whether the extracted claims carry the figures and whether the graph links old to new.
 The graph variants share Phase 1, Phase 2 and the model's readings, so they differ only in the resolver.
 """
 
@@ -20,15 +22,17 @@ from typing import Any, Callable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
+import numpy as np
 from run_heldout_suite import HashEmbedder, StubLLM  # noqa: E402
 
 from revitls.baselines.chronos import ClosedDomainCHRONOSBaseline  # noqa: E402
 from revitls.baselines.llm_tls import TopicLLMTLSBaseline  # noqa: E402
 from revitls.config import load_config  # noqa: E402
+from revitls.graph.builder import ClaimNode, conflict_edges  # noqa: E402
 from revitls.evaluation.run_meta import ensure_same_run, git_commit, switch_values  # noqa: E402
 from revitls.evaluation.stats import exact_mcnemar_p, holm_adjust, wilson_ci  # noqa: E402
 from revitls.pipeline.runner import ReviTLSPipeline  # noqa: E402
-from revitls.revisions.natural import build_natural_suite, score_natural  # noqa: E402
+from revitls.revisions.natural import DOUBTFUL, build_natural_suite, score_natural  # noqa: E402
 from revitls.schemas import Article  # noqa: E402
 
 REFERENCE = "ReviTLS graph + Z3"
@@ -49,24 +53,56 @@ def write_list(path: Path) -> None:
     print(f"Saved {path}")
 
 
+def diagnose(streams: dict[str, list[Article]], cases: list[Any], cfg: Any, llm: Any, embedder: Any, path: Path) -> None:
+    """Fail unless at least one real correction gets an edge between an old and a new report."""
+    from revitls.pipeline.extractor import EventExtractor
+
+    extractor, rows = EventExtractor(llm), []
+    print("| case | old figure in claims | new figure in claims | max sim | median sim | old-new edges |\n|---|---|---|---|---|---|")
+    for case in cases:
+        arts = sorted(streams[case.case_id], key=lambda a: (a.publish_date, a.article_id))
+        kinds = [a.article_id.split("_")[-2] for a in arts]
+        claims = [extractor.extract(a) for a in arts]
+        vectors = np.vstack([embedder.encode(c.summary, normalize_embeddings=True) for c in claims])
+        nodes = [ClaimNode(i, a, c) for i, (a, c) in enumerate(zip(arts, claims))]
+        old, new = ([i for i, k in enumerate(kinds) if k == want] for want in ("old", "new"))
+        sims = [float(vectors[i] @ vectors[j]) for i in old for j in new]
+        found = [e.kind for e in conflict_edges(nodes, vectors, cfg.graph) if {kinds[e.a], kinds[e.b]} == {"old", "new"}]
+        rows.append({"case_id": case.case_id, "positive": not case.is_negative,
+                     "old_kept": sum(case.old.said_in(claims[i].summary) for i in old), "n_old": len(old),
+                     "new_kept": sum(case.new.said_in(claims[i].summary) for i in new), "n_new": len(new),
+                     "max_sim": round(max(sims), 3), "median_sim": round(float(np.median(sims)), 3), "edges": found,
+                     "claims": [f"{k} {c.event_date} {c.summary}" for k, c in zip(kinds, claims)]})
+        r = rows[-1]
+        print(f"| {r['case_id']} | {r['old_kept']}/{r['n_old']} | {r['new_kept']}/{r['n_new']} | {r['max_sim']} | {r['median_sim']} "
+              f"| {', '.join(f'{k} {found.count(k)}' for k in sorted(set(found))) or '-'} |", flush=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"git_commit": git_commit(), "cases": rows}, indent=1, ensure_ascii=False), encoding="utf-8")
+    linked = sum(bool(r["edges"]) for r in rows if r["positive"])
+    print(f"{linked}/{sum(r['positive'] for r in rows)} corrections have an old-new edge")
+    if not linked:
+        raise SystemExit("The graph links no real correction, so the long stages cannot show anything. Send " + str(path))
+
+
 def print_table(systems: dict[str, Any]) -> None:
-    def oks(name: str, positive: bool = True) -> list[int]:
-        return [int(r["ok"]) for r in systems[name]["per_case"] if r["positive"] is positive]
+    def oks(name: str, positive: bool = True, clear_only: bool = False) -> list[int]:
+        return [int(r["ok"]) for r in systems[name]["per_case"]
+                if r["positive"] is positive and not (clear_only and r["case_id"] in DOUBTFUL)]
 
     others = [n for n in systems if n != REFERENCE]
     raw = [exact_mcnemar_p(oks(REFERENCE), oks(n)) for n in others]
     p = dict(zip(others, zip(raw, holm_adjust(raw))))
-    print("\n| system | corrections [95% CI] | old value left | controls kept | seconds | gained/lost by Z3 | p / Holm |")
-    print("|---|---|---|---|---|---|---|")
+    print("\n| system | corrections [95% CI] | clear cases only | old value left | controls kept | seconds | gained/lost by Z3 | p / Holm |")
+    print("|---|---|---|---|---|---|---|---|")
     for name, s in systems.items():
-        xs, neg = oks(name), oks(name, False)
+        xs, neg, clear = oks(name), oks(name, False), oks(name, clear_only=True)
         lo, hi = wilson_ci(sum(xs), len(xs))
         left = sum(r["old_left"] for r in s["per_case"] if r["positive"])
         tail = "ref | - |"
         if name in p:
             ref = oks(REFERENCE)
             tail = f"{sum(a > b for a, b in zip(ref, xs))}/{sum(a < b for a, b in zip(ref, xs))} | {p[name][0]:.3g} / {p[name][1]:.3g} |"
-        print(f"| {name} | {sum(xs)}/{len(xs)} [{lo:.2f}, {hi:.2f}] | {left} | {sum(neg)}/{len(neg)} | {s['seconds']:.0f} | {tail}")
+        print(f"| {name} | {sum(xs)}/{len(xs)} [{lo:.2f}, {hi:.2f}] | {sum(clear)}/{len(clear)} | {left} | {sum(neg)}/{len(neg)} | {s['seconds']:.0f} | {tail}")
     names = list(systems)
     print("\n| case | " + " | ".join(names) + " |\n|---|" + "---|" * len(names))
     for i, row in enumerate(systems[names[0]]["per_case"]):
@@ -79,6 +115,8 @@ def main() -> None:
     ap.add_argument("--output", type=Path)
     ap.add_argument("--list", type=Path, help="write the cases to this Markdown file and stop")
     ap.add_argument("--limit-cases", type=int, default=0, help="smoke test: first N cases only")
+    ap.add_argument("--diagnose", action="store_true", help="only extract and link; no 14B call")
+    ap.add_argument("--baselines-from", type=Path, help="copy LLM-TLS and CHRONOS results from this file (they ignore --config)")
     ap.add_argument("--dry-run", action="store_true", help="stub LLM + hashing embedder")
     ap.add_argument("--fresh", action="store_true", help="ignore an existing output file")
     args = ap.parse_args()
@@ -108,6 +146,8 @@ def main() -> None:
         llm_14b = LLMClient(verifier, use_cache=False)
         plain_14b = LLMClient(verifier.model_copy(update={"stop_before_rationale": False}), use_cache=False)
         embedder = SentenceTransformer(cfg.embedding.model_name, device=cfg.embedding.device)
+    if args.diagnose:
+        return diagnose(streams, cases, cfg, llm_7b, embedder, args.output)
     cfg_base = cfg.model_copy(deep=True)
     cfg_base.graph.enabled = False
 
@@ -165,6 +205,14 @@ def main() -> None:
         "CHRONOS (7B)": lambda: ClosedDomainCHRONOSBaseline(llm=llm_7b, embedder=embedder),
         "CHRONOS (14B)": lambda: ClosedDomainCHRONOSBaseline(llm=plain_14b, embedder=embedder),
     }
+    if args.baselines_from:
+        source = json.loads(args.baselines_from.read_text(encoding="utf-8"))
+        if (source["meta"]["suite"], source["meta"]["git_commit"]) != (meta["suite"], meta["git_commit"]):
+            raise SystemExit(f"{args.baselines_from} comes from other cases or other code; run without --baselines-from.")
+        for name in baselines:
+            if name in source["systems"]:
+                systems[name] = source["systems"][name]
+        save()
     for name, factory in baselines.items():
         if finished(name):
             continue
