@@ -65,9 +65,40 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ---
 
+## 24.12.2026 — ReviTLS-Fast v4.2 (RTX 5080'de çalıştırılacak)
+
+```powershell
+git fetch
+git checkout v4-hizli
+git pull
+powershell -ExecutionPolicy Bypass -File scripts\run_v42_5080.ps1 -Stage all
+git add outputs/v42
+git commit -m "results: v4.2"
+git push
+```
+
+Tahmin (ölçülmedi): yaklaşık 5 saat; bunun 4 saati LLM-TLS'in `entities` ve `crisis` koşularıdır. Yarıda kalırsa aynı komut biten konuları atlar. ENTITIES haberleri (0,5 GB) ilk seferde kendiliğinden iner. Koşu durursa ayar ya da kod değiştirmeyin, `outputs/v42` klasörünü gönderin. `natural2` yalnızca bir kez koşulur (`docs/NATURAL2_PROTOCOL.md`).
+
+**Crisis hatası: önceki bütün Crisis kalite sayıları geçersiz.** Crisis'in 36 referans çizelgesinin 14'ü boştu. Kod bunları da sayıyordu: her sistem bu 14'ünden 0 alıyor, çizelge uzunluğu da kısa hesaplanıyordu (Suriye'de 26 yerine 13 gün). Hata bütün sistemleri aynı biçimde etkiledi; T17'de boş referans yok. Boşlar artık atlanıyor, kalan 22 yayınlardaki sayıyla aynı. `crisis` aşaması LLM-TLS ve CHRONOS'u da yeniden koşar. Bu README'deki ve makaledeki eski Crisis satırları yeni sonuç gelene kadar kullanılmamalı.
+
+**v4.2 = v4.1 + yeni gün puanı.** Bir gün, haftalar sonra yeniden anılıyorsa öne çıkar; aynı yoğun dönemin komşu günleri birbirinin puanını düşürür. Uzun derlemlerde haberin başındaki cümlelere küçük bir öncelik verilir. Grafa ve Z3'e dokunulmadı; `natural`, `chains` ve `multisource` testlerinde v4.1 ile aynı sayıda vaka çözer.
+
+Modelsiz kısım, bu bilgisayarda (`scripts/eval_selection.py`; her referans için ayrı çizelge, gün başına cümle sayısı referanstan):
+
+| | v4.1 Date-F1 | v4.2 Date-F1 | v4.1 Align-R1 | v4.2 Align-R1 | v4.1 Concat-R1 | v4.2 Concat-R1 |
+|---|---|---|---|---|---|---|
+| **ENTITIES, ayrılmış 22 konu** | 0,189 | 0,204 (p = 0,31) | 0,046 | **0,055** (p = 0,004) | 0,386 | 0,386 |
+| Crisis, 22 referans (geliştirme) | 0,305 | 0,332 | 0,072 | 0,093 | 0,423 | 0,456 |
+| T17, 19 referans (geliştirme) | 0,552 | 0,558 | 0,134 | 0,143 | 0,467 | 0,450 |
+
+- Kanıt sayılabilecek satır ilkidir: v4.2 o konularda ayarlar donduktan sonra bir kez ölçüldü. Align-R1 artışı orada anlamlı, Date-F1 artışı değil. Sonradan yapılan tek değişiklik (cümle önceliği yalnızca uzun derlemlerde) bu satırı bayt bayt aynı bırakıyor.
+- Yayımlanmış Date-F1 (LLM-TLS makalesi, Tablo 5): DATEWISE T17 0,544, Crisis 0,295, ENTITIES 0,205; LLM-TLS ENTITIES 0,242-0,254. Bizim ENTITIES satırımız 22 konu, onlarınki 47 konu; yan yana yalnızca yaklaşık okunabilir. ROUGE sayılarımız kendi uygulamamızdır, yayınlarla kıyaslanamaz.
+- `run_fast.py` tablosu konu başına tek çizelge üretir; yukarıdaki tabloyla aynı satıra yazılamaz.
+- **Başarı ölçütü (koşudan önce yazıldı).** `natural2`: protokoldeki ölçüt; 12 düzeltme olduğu için sonuç ne çıkarsa çıksın "güç yetersiz" diye verilir. `entities` ve `crisis`: Date-F1 ortalaması yerel LLM-TLS (7B)'den yüksek ve toplam süre daha kısa. Bir ölçüt tutmazsa yazılır.
+
 ## 24.12.2026 — v4 sonuçları ve v4.1
 
-**v4, RTX 5080 (`outputs/v4`, tohum 20261229):**
+**v4, RTX 5080 (`outputs/v4`, tohum 20261229). Crisis Date-F1 değerleri geçersiz, yukarıya bakın:**
 
 | | Fast + Z3 | Grafsız | Ağırlıklı oylama | LLM-TLS (7B) | CHRONOS (7B) |
 |---|---|---|---|---|---|
@@ -94,7 +125,7 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ## 23.12.2026 — ReviTLS-Fast (v4): hızlı sürüm (RTX 5080'de çalıştırılacak)
 
-Aşağıdaki v3.1 koşusunun yerine geçer; v3.1'i çalıştırmaya gerek yok.
+Yerini yukarıdaki v4.2 aldı. Bu bölümdeki Crisis sayıları geçersizdir.
 
 ```powershell
 git fetch
@@ -435,6 +466,8 @@ All tables below are generated directly from [`outputs/final/heldout.json`](outp
 | **LLM-TLS + 90d + latest + 14B** | 0.062 [0.03, 0.14] (5/80) | 0.912 | **1.000** (30/30) | **0.000** | 0.087 |
 
 ### 2. Full-Corpus TLS Results (`T17` $n=9$, `Crisis` $n=4$)
+
+> **24 Dec 2026: the Crisis quality scores below are invalid.** They average over 14 empty reference timelines, on which every system scores 0, and use too short a target length. T17 is not affected. Corrected scores: `outputs/v42/crisis.json` once the v4.2 run is done.
 
 | Corpus | Method | AR-1 (↑) | AR-2 (↑) | Concat-R1 (↑) | Concat-R2 (↑) | Date-F1 (↑) | Time (s) |
 | :--- | :--- | :---: | :---: | :---: | :---: | :---: | :---: |

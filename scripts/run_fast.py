@@ -1,4 +1,4 @@
-"""ReviTLS-Fast on one test: chains, multisource, natural, t17 or crisis. Every system is scored on its timeline.
+"""ReviTLS-Fast on one test: chains, multisource, natural, natural2, t17, crisis or entities. Every system is scored on its timeline.
 
     python scripts/run_fast.py --suite chains --seed 20261229 --output outputs/v4/chains.json
     python scripts/run_fast.py --suite t17 --output outputs/v4/t17.json
@@ -6,7 +6,10 @@
 chains       fictional corrections, one topic per chain (run_chain_comparison.py, strict score)
 multisource  fictional incidents on which several sources disagree
 natural      corrections that happened in the T17 and Crisis news (development data for the link rules)
-t17, crisis  the full corpora; LLM-TLS and CHRONOS rows are read from outputs/final/summary.json
+natural2     corrections from the ENTITIES news, listed before any system saw them (docs/NATURAL2_PROTOCOL.md)
+t17          full corpus; LLM-TLS and CHRONOS rows are read from outputs/final/summary.json
+crisis       full corpus; both baselines are run again, because the stored rows used the 14 empty reference timelines
+entities     the 11 topics at alphabetical positions 1, 5, 9, ..., all from the half held out while v4.2 was developed
 
 The graph variants share the selection and the model's readings, so they differ only in the resolver.
 "no graph" makes no model call. Seconds include selection, linking, reading and solving.
@@ -40,6 +43,7 @@ VARIANTS = {"Fast, no graph": None, MAIN: "z3", "Fast + weighted": "weighted", "
 SMALL = "Fast + Z3 (7B reader)"
 SHORT = "Fast, no graph, 1 sentence"  # as many sentences per day as LLM-TLS
 METRICS = ("date_f1", "concat_r1", "concat_r2", "ar1", "ar2")
+CORPORA = ("t17", "crisis", "entities")
 Case = tuple[str, bool, list[Article], int, Callable[[list[TimelineEntry]], dict[str, Any]]]
 
 
@@ -70,22 +74,36 @@ def load_cases(suite: str, seed: int) -> list[Case]:
             own += _background(c.case_id, place, own[0].publish_date, random.Random(seed + k))
             out.append((c.case_id, not c.is_negative, own, 20, lambda tl, c=c: score_multisource(tl, c)))
         return out
-    if suite == "natural":
+    if suite in ("natural", "natural2"):
         from revitls.revisions.natural import build_natural_suite, score_natural
+        from revitls.revisions.natural2 import build_natural2_suite
 
-        streams, natural = build_natural_suite()
+        streams, natural = build_natural_suite() if suite == "natural" else build_natural2_suite()
         return [(c.case_id, not c.is_negative, streams[c.case_id], 20, lambda tl, c=c: score_natural([e.summary for e in tl], c)) for c in natural]
 
     from run_fullcorpus import filter_articles_by_timespan, load_articles, load_reference_timelines, score_timeline
 
     out = []
-    for f in sorted(Path("data/processed", suite).glob("*.jsonl"), key=lambda f: f.stat().st_size):
+    files = sorted(Path("data/processed", suite).glob("*.jsonl"))
+    if suite == "entities":
+        if len(files) != 45:
+            raise SystemExit(f"data/processed/entities has {len(files)} of 45 topics. Run scripts/download_entities.py and prepare_datasets.py.")
+        files = files[1::4]
+    for f in sorted(files, key=lambda f: f.stat().st_size):
         refs = load_reference_timelines(Path("data/raw", suite, f.stem, "timelines.jsonl"))
         arts = filter_articles_by_timespan(load_articles(f), [x for r in refs for x in r])
         out.append((f.stem, True, arts, max(1, round(sum(map(len, refs)) / len(refs))), lambda tl, refs=refs: score_timeline(tl, refs)))
     if not out:
         raise SystemExit(f"data/processed/{suite} is empty. Run scripts/prepare_datasets.py first.")
     return out
+
+
+def reference_sentences(suite: str, topic: str) -> int:
+    """Mean number of sentences per day in the topic's reference timelines, the length given to a system in this task."""
+    from revitls.evaluation.tls_metrics import load_reference_timelines
+
+    refs = load_reference_timelines(Path("data/raw", suite, topic, "timelines.jsonl"))
+    return max(1, round(statistics.fmean(sum(len(s) for _, s in r) / len(r) for r in refs)))
 
 
 def print_cases(rows: dict[str, list[dict[str, Any]]]) -> None:
@@ -102,7 +120,7 @@ def print_cases(rows: dict[str, list[dict[str, Any]]]) -> None:
 
 
 def print_corpus(suite: str, rows: dict[str, list[dict[str, Any]]]) -> None:
-    final = json.loads(Path("outputs/final/summary.json").read_text(encoding="utf-8"))["datasets"][suite]["per_topic"]
+    final = json.loads(Path("outputs/final/summary.json").read_text(encoding="utf-8"))["datasets"]["t17"]["per_topic"] if suite == "t17" else {}
     topics = [r["case_id"] for r in rows[MAIN]]
     table = {n: {r["case_id"]: r for r in rs} for n, rs in rows.items()}
     for name in ("LLM-TLS (7B)", "CHRONOS (7B)"):
@@ -123,16 +141,17 @@ def print_corpus(suite: str, rows: dict[str, list[dict[str, Any]]]) -> None:
 
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--suite", required=True, choices=["chains", "multisource", "natural", "t17", "crisis"])
+    ap.add_argument("--suite", required=True, choices=["chains", "multisource", "natural", "natural2", *CORPORA])
     ap.add_argument("--config", default="configs/revitls_fast.yaml")
     ap.add_argument("--output", type=Path, required=True)
     ap.add_argument("--seed", type=int, default=20261229)
+    ap.add_argument("--reference-sentences", action="store_true", help="corpora: sentences per day as in the reference timelines")
     ap.add_argument("--limit", type=int, default=0, help="first N cases only")
     ap.add_argument("--require-change", action="store_true", help="fail unless the graph revised or retracted something")
     ap.add_argument("--dry-run", action="store_true", help="stub LLM + hashing embedder")
     ap.add_argument("--fresh", action="store_true", help="ignore an existing output file")
     args = ap.parse_args()
-    corpus = args.suite in ("t17", "crisis")
+    corpus = args.suite in CORPORA
     cfg = load_config(args.config)
     if args.dry_run:
         llm_7b: Any = StubLLM()
@@ -147,7 +166,7 @@ def main() -> None:
         embedder = SentenceTransformer(cfg.embedding.model_name, device=cfg.embedding.device)  # baselines only
 
     cases = load_cases(args.suite, args.seed)[: args.limit or None]
-    meta = {"suite": args.suite, "config": args.config, "seed": args.seed, "n_cases": len(cases), "dry_run": args.dry_run,
+    meta = {"suite": args.suite, "config": args.config, "seed": args.seed, "n_cases": len(cases), "dry_run": args.dry_run, "reference_sentences": args.reference_sentences,
             "switches": {"fast": cfg.fast.model_dump(), "graph": cfg.graph.model_dump()}, "git_commit": git_commit()}
     result: dict[str, Any] = {"meta": meta, "systems": {}}
     if args.output.exists() and not args.fresh:
@@ -181,7 +200,9 @@ def main() -> None:
         if not args.dry_run:
             warm_up(llm)
         for i, case in enumerate(cases, start=1):
-            fast = FastReviTLS(cfg, llm, llm)
+            own = cfg if not (corpus and args.reference_sentences) else cfg.model_copy(
+                update={"fast": cfg.fast.model_copy(update={"sentences_per_day": reference_sentences(args.suite, case[0])})})
+            fast = FastReviTLS(own, llm, llm)
             t0 = time.perf_counter()
             fast.prepare(case[2], case[3])
             base = time.perf_counter() - t0
@@ -212,18 +233,22 @@ def main() -> None:
         "CHRONOS (7B)": lambda: ClosedDomainCHRONOSBaseline(llm=llm_7b, embedder=embedder),
     }
     # On T17 the stored baseline rows are reused, except CHRONOS on the two topics whose article ids clashed.
-    todo = {name: cases for name in baselines} if not corpus else (
-        {"CHRONOS (7B)": [c for c in cases if c[0] in ("syria", "libya")]} if args.suite == "t17" else {})
+    todo = {name: cases for name in baselines} if args.suite != "t17" else {"CHRONOS (7B)": [c for c in cases if c[0] in ("syria", "libya")]}
     for name, subset in todo.items():
-        if len(rows.get(name, [])) == len(subset):
+        done = {r["case_id"] for r in rows.get(name, [])}
+        if len(done) == len(subset):
             continue
-        rows.pop(name, None)
         if not args.dry_run:
             warm_up(llm_7b)
-        for case in subset:
+        for i, case in enumerate(subset, start=1):
+            if case[0] in done:
+                continue
             t0 = time.perf_counter()
             timeline, _ = baselines[name]().run_stream(case[2], num_dates=case[3])
             add(name, case, timeline, time.perf_counter() - t0)
+            if corpus:  # a topic can take an hour: keep every finished one
+                save()
+                print(f"[{name}] {i}/{len(subset)} {case[0]} {rows[name][-1]['seconds']:.0f}s", flush=True)
         save()
         print(f"[{name}] done", flush=True)
 

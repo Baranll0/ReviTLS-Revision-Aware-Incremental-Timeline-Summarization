@@ -24,30 +24,27 @@ METRICS = ("date_f1", "concat_r1", "ar1", "ar2")
 CONFIGS = {"v4.1": "configs/revitls_fast_v41.yaml", "v4.2": "configs/revitls_fast_v42.yaml"}
 
 
-def run_topic(job: tuple[str, str]) -> list[dict[str, Any]]:
+def run_reference(job: tuple[str, str, int]) -> dict[str, Any] | None:
     from run_fullcorpus import filter_articles_by_timespan, load_articles, load_reference_timelines, score_timeline
 
     from revitls.config import load_config
     from revitls.fast.pipeline import FastReviTLS
 
-    processed, raw = map(Path, job)
-    articles = load_articles(processed)
-    out = []
-    for i, ref in enumerate(load_reference_timelines(raw / "timelines.jsonl")):
-        arts = filter_articles_by_timespan(articles, ref)
-        if not arts:
-            continue
-        k_ref = max(1, round(sum(len(s) for _, s in ref) / len(ref)))
-        row: dict[str, Any] = {"topic": processed.stem, "ref": i, "articles": len(arts), "days": len(ref), "k_ref": k_ref, "scores": {}}
-        for name, path in CONFIGS.items():
-            cfg = load_config(path)
-            for label, k in (("k1", 1), ("k2", 2), ("kref", k_ref)):
-                one = cfg.model_copy(update={"fast": cfg.fast.model_copy(update={"sentences_per_day": k})})
-                timeline, _ = FastReviTLS(one, None, None, use_graph=False).run_stream(arts, len(ref))
-                s = score_timeline(timeline, [ref])
-                row["scores"][f"{name} {label}"] = {m: s[m] for m in METRICS}
-        out.append(row)
-    return out
+    processed, i = Path(job[0]), job[2]
+    ref = load_reference_timelines(Path(job[1], "timelines.jsonl"))[i]
+    arts = filter_articles_by_timespan(load_articles(processed), ref)
+    if not arts:
+        return None
+    k_ref = max(1, round(sum(len(s) for _, s in ref) / len(ref)))
+    row: dict[str, Any] = {"topic": processed.stem, "ref": i, "articles": len(arts), "days": len(ref), "k_ref": k_ref, "scores": {}}
+    for name, path in CONFIGS.items():
+        cfg = load_config(path)
+        for label, k in (("k1", 1), ("k2", 2), ("kref", k_ref)):
+            one = cfg.model_copy(update={"fast": cfg.fast.model_copy(update={"sentences_per_day": k})})
+            timeline, _ = FastReviTLS(one, None, None, use_graph=False).run_stream(arts, len(ref))
+            s = score_timeline(timeline, [ref])
+            row["scores"][f"{name} {label}"] = {m: s[m] for m in METRICS}
+    return row
 
 
 def sign_flip_p(diffs: list[float], n: int = 20000) -> float:
@@ -71,8 +68,12 @@ def main() -> None:
     if not files:
         raise SystemExit(f"{args.processed / args.suite} is empty. Run scripts/prepare_datasets.py first.")
     files.sort(key=lambda f: -f.stat().st_size)
+    from revitls.evaluation.tls_metrics import load_reference_timelines
+
+    raw = {f: Path("data/raw", args.suite, f.stem) for f in files}
+    jobs = [(str(f), str(raw[f]), i) for f in files for i in range(len(load_reference_timelines(raw[f] / "timelines.jsonl")))]
     with ProcessPoolExecutor(args.workers) as pool:
-        rows = [r for rs in pool.map(run_topic, [(str(f), str(Path("data/raw", args.suite, f.stem))) for f in files]) for r in rs]
+        rows = [r for r in pool.map(run_reference, jobs) if r]
     rows.sort(key=lambda r: (r["topic"], r["ref"]))
     args.output.parent.mkdir(parents=True, exist_ok=True)
     args.output.write_text(json.dumps(rows, indent=1), encoding="utf-8")

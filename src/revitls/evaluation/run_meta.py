@@ -6,7 +6,7 @@ from typing import Any
 
 from revitls.config import ReviTLSConfig
 
-IDENTITY_KEYS = ("config", "seed", "n_per_cell", "dry_run", "switches")
+IDENTITY_KEYS = ("config", "seed", "n_per_cell", "dry_run", "switches", "reference_sentences")
 
 
 def git_commit() -> str:
