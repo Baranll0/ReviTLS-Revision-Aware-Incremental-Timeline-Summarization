@@ -185,7 +185,7 @@ Kaynak: `outputs/v2/`, commit `61e5b2d`. v2_final = kardeş birleştirme + model
 - Bozulan tek negatif: 14B özeti yeniden yazarken doğru sayıyı (5.955) düşürdü; haber geri çekilmedi.
 - **Bu koşunun süreleri karşılaştırılmaz:** 7B aynı 94.520 token için v2 koşusunda %25 daha uzun sürdü. Temiz ölçüm `timing` aşamasından gelecek. `confirm` tohumunda hız 1,27 kattı (1021 → 807 sn).
 
-**T17, 9 konu ortalaması:**
+**T17, 9 konu ortalaması** (v2_final 23 Aralık'ta, diğerleri 25 Kasım'da koşuldu; süre farkı yaklaşıktır)**:**
 
 | Sistem | Date-F1 | AR-1 | AR-2 | Concat-R1 | Concat-R2 | Süre (sn/konu) |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -202,7 +202,7 @@ Kaynak: `outputs/v2/`, commit `61e5b2d`. v2_final = kardeş birleştirme + model
 
 ### 23.12.2026 — Sıradaki adım: LLM-TLS ve CHRONOS ile düzeltme kıyaslaması
 
-CHRONOS düzeltme testinde hiç koşulmadı. `compare` her düzeltme zincirini ayrı konu olarak beş sisteme (ReviTLS v2_final, LLM-TLS 7B/14B, CHRONOS 7B/14B) verir ve yalnızca üretilen çizelgenin metnini puanlar. `strict`: eski bilgi hiç geçmez. `lenient`: eski bilgi ancak yalanlanırken ya da düzeltilirken geçebilir.
+CHRONOS düzeltme testinde hiç koşulmadı. `compare` her düzeltme zincirini ayrı konu olarak beş sisteme (ReviTLS v2_final, LLM-TLS 7B/14B, CHRONOS 7B/14B) verir ve yalnızca üretilen çizelgenin metnini puanlar. Ana ölçü `strict`: eski bilgi hiç geçmez. `lenient`: eski bilgi ancak yalanlanırken ya da düzeltilirken geçebilir; `strict` ile ayrıştığı satırlar sunuma konmadan elle okunmalı.
 
 ```powershell
 git fetch

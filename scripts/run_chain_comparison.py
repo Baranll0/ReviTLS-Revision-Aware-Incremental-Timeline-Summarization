@@ -47,9 +47,20 @@ _UNCONFIRMED = re.compile(
 )
 
 
-def chain_articles(articles: list[Article], case_id: str) -> list[Article]:
-    """The chain plus its background news, relabelled with a neutral topic that names only the location."""
-    own = [a for a in articles if a.article_id.startswith((f"{case_id}_", f"bg_{case_id}_"))]
+def chain_articles(articles: list[Article], case: Any) -> list[Article]:
+    """The chain plus its background news, relabelled with a neutral topic that names only the location.
+
+    Background items that happen to be published on a date being scored are dropped for every system:
+    their timeline entry would otherwise count as the corrected (or superseded) date.
+    """
+    facts = [_norm(f) for f in (case.stale_fact_substring.strip(), case.expected_final_fact.strip()) if f]
+
+    def confounds(a: Article) -> bool:
+        text = _norm(f"{a.publish_date} {a.title} {a.content}")
+        return a.article_id.startswith("bg_") and any(f in text for f in facts)
+
+    prefixes = (f"{case.case_id}_", f"bg_{case.case_id}_")
+    own = [a for a in articles if a.article_id.startswith(prefixes) and not confounds(a)]
     text = " ".join(f"{a.title} {a.content}" for a in own if not a.article_id.startswith("bg_")).lower()
     place = next((p for p in PLACES if p.lower() in text), "")
     site = next((s for s in SITES if s.lower() in text), "")
@@ -70,13 +81,13 @@ def score(timeline: list[TimelineEntry], case: Any) -> dict[str, bool]:
     return {"strict": ok and not mentions, "lenient": ok and not asserts}
 
 
-def build_systems(cfg: Any, llm_7b: Any, llm_14b: Any, embedder: Any) -> dict[str, Callable[[], Any]]:
+def build_systems(cfg: Any, llm_7b: Any, llm_14b: Any, plain_14b: Any, embedder: Any) -> dict[str, Callable[[], Any]]:
     return {
         REFERENCE: lambda: ReviTLSPipeline(cfg, llm=llm_7b, embedder=embedder, verifier_llm=llm_14b),
         "LLM-TLS (7B)": lambda: TopicLLMTLSBaseline(llm=llm_7b, embedder=embedder),
-        "LLM-TLS (14B)": lambda: TopicLLMTLSBaseline(llm=llm_14b, embedder=embedder),
+        "LLM-TLS (14B)": lambda: TopicLLMTLSBaseline(llm=plain_14b, embedder=embedder),
         "CHRONOS (7B)": lambda: ClosedDomainCHRONOSBaseline(llm=llm_7b, embedder=embedder),
-        "CHRONOS (14B)": lambda: ClosedDomainCHRONOSBaseline(llm=llm_14b, embedder=embedder),
+        "CHRONOS (14B)": lambda: ClosedDomainCHRONOSBaseline(llm=plain_14b, embedder=embedder),
     }
 
 
@@ -124,6 +135,7 @@ def main() -> None:
         cfg.embedding.device = "cpu"
         llm_7b: Any = StubLLM()
         llm_14b: Any = llm_7b
+        plain_14b: Any = llm_7b
         embedder: Any = HashEmbedder()
     else:
         from sentence_transformers import SentenceTransformer
@@ -131,7 +143,10 @@ def main() -> None:
         from revitls.llm.client import LLMClient
 
         llm_7b = LLMClient(cfg.llm, use_cache=False)
-        llm_14b = LLMClient(cfg.verifier_llm or cfg.llm, use_cache=False)
+        verifier_cfg = cfg.verifier_llm or cfg.llm
+        llm_14b = LLMClient(verifier_cfg, use_cache=False)
+        # Baselines must not inherit the v2 stop sequence.
+        plain_14b = LLMClient(verifier_cfg.model_copy(update={"stop_before_rationale": False}), use_cache=False)
         embedder = SentenceTransformer(cfg.embedding.model_name, device=cfg.embedding.device)
 
     meta = {
@@ -148,14 +163,14 @@ def main() -> None:
     args.output.parent.mkdir(parents=True, exist_ok=True)
 
     wanted = {s.strip() for s in args.systems.split(",") if s.strip()}
-    for name, factory in build_systems(cfg, llm_7b, llm_14b, embedder).items():
+    for name, factory in build_systems(cfg, llm_7b, llm_14b, plain_14b, embedder).items():
         if name in result["systems"] or (wanted and name not in wanted):
             continue
         rows, seconds = [], 0.0
         for i, case in enumerate(cases, start=1):
             runner = factory()
             t0 = time.perf_counter()
-            timeline, _ = runner.run_stream(chain_articles(articles, case.case_id), num_dates=20)
+            timeline, _ = runner.run_stream(chain_articles(articles, case), num_dates=20)
             seconds += time.perf_counter() - t0
             rows.append({
                 "case_id": case.case_id, "kind": case.kind, "cue": case.cue, "revision_type": case.revision_type,
