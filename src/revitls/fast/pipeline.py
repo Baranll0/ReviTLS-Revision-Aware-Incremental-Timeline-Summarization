@@ -101,9 +101,9 @@ class FastReviTLS:
         self._df, self._n_docs = document_frequency(ordered)
         self.visible: list[_Unit] = []
         self._votes: dict[str, int] = {}
-        for day in rank_days(pools)[:num_dates]:
+        for day in rank_days(pools, self.cfg.fast.day_score)[:num_dates]:
             chosen: list[_Unit] = []
-            for s in rank_sentences(pools[day], self._df, self._n_docs):
+            for s in rank_sentences(pools[day], self._df, self._n_docs, lead=self.cfg.fast.lead_weight):
                 unit = self._unit(s, day)
                 if all(_cosine(unit.vector, c.vector) < self.cfg.fast.copy_sim for c in chosen):
                     chosen.append(unit)

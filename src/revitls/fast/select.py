@@ -8,7 +8,8 @@ import math
 import re
 from collections import Counter, defaultdict
 from dataclasses import dataclass, field
-from datetime import date
+from datetime import date, timedelta
+from typing import Literal
 
 from revitls.fast.dates import resolve_dates
 from revitls.schemas import Article
@@ -32,7 +33,8 @@ class DatedSentence:
 @dataclass
 class DayPool:
     day: date
-    votes: int = 0
+    votes: int = 0  # articles that name the day
+    recalls: int = 0  # of these, articles published more than a week later
     sentences: list[DatedSentence] = field(default_factory=list)
 
 
@@ -67,11 +69,23 @@ def build_pools(articles: list[Article]) -> dict[date, DayPool]:
             pool(a.publish_date).sentences.extend(DatedSentence(a, i, s, False) for i, s in enumerate(sents[:3]))
         for day in voted:
             pool(day).votes += 1
+            pool(day).recalls += (a.publish_date - day).days > 7
     return pools
 
 
-def rank_days(pools: dict[date, DayPool]) -> list[date]:
-    return sorted(pools, key=lambda d: (-pools[d].votes, d))
+def rank_days(pools: dict[date, DayPool], score: Literal["votes", "burst"] = "votes") -> list[date]:
+    """``burst``: a day that later news still recalls, and that stands out from the two weeks around it, comes first.
+
+    In a long collection the plain count spends most of the timeline on neighbouring days of one busy period.
+    """
+    if score == "votes":
+        return sorted(pools, key=lambda d: (-pools[d].votes, d))
+
+    def burst(day: date) -> float:
+        around = sum(p.votes for k in range(-7, 8) if k and (p := pools.get(day + timedelta(days=k)))) / 14
+        return (pools[day].votes + pools[day].recalls) / math.sqrt(1 + around)
+
+    return sorted(pools, key=lambda d: (-burst(d), d))
 
 
 def document_frequency(articles: list[Article]) -> tuple[Counter[str], int]:
@@ -81,8 +95,8 @@ def document_frequency(articles: list[Article]) -> tuple[Counter[str], int]:
     return df, len(articles)
 
 
-def rank_sentences(pool: DayPool, df: Counter[str], n_docs: int, max_words: int = 60) -> list[DatedSentence]:
-    """Sentences of a day by similarity to what all its reports have in common."""
+def rank_sentences(pool: DayPool, df: Counter[str], n_docs: int, max_words: int = 60, lead: float = 0.0) -> list[DatedSentence]:
+    """Sentences of a day by similarity to what all its reports have in common; ``lead`` favours the top of an article."""
     vecs: list[dict[str, float]] = []
     centroid: dict[str, float] = defaultdict(float)
     for s in pool.sentences:
@@ -96,7 +110,7 @@ def rank_sentences(pool: DayPool, df: Counter[str], n_docs: int, max_words: int 
 
     def score(i: int) -> tuple[float, int]:
         n = len(pool.sentences[i].text.split())
-        fit = 1.0 if 8 <= n <= max_words else 0.5
+        fit = (1.0 if 8 <= n <= max_words else 0.5) / (1 + lead * pool.sentences[i].position)
         return fit * sum(x * centroid[w] for w, x in vecs[i].items()), -pool.sentences[i].position
 
     return [pool.sentences[i] for i in sorted(range(len(vecs)), key=score, reverse=True)]

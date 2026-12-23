@@ -107,6 +107,9 @@ class FastConfig(BaseModel):
     """ReviTLS-Fast: days and sentences are chosen without a model; the model reads only conflicting reports."""
 
     sentences_per_day: int = Field(default=2, ge=1)
+    # "votes": articles naming the day. "burst": also counts later recalls and discounts days inside a busy period.
+    day_score: Literal["votes", "burst"] = "votes"
+    lead_weight: float = Field(default=0.0, ge=0)  # preference for sentences near the top of an article
     # Conflict groups the model may read: one per this many articles, at least one.
     articles_per_read: int = Field(default=100, ge=1)
     # tf-idf cosines between two sentences, numbers excluded.

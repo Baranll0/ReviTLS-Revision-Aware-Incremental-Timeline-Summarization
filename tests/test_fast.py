@@ -129,3 +129,17 @@ def test_reads_are_capped_by_the_number_of_articles() -> None:
             arts.append(_article(k, day, f"{name} council {lead}{n} {name.lower()} houses burned near {name} mill."))
     _, reader = _run(arts, {"houses": {"counts": {"houses": "40"}}}, "weighted")
     assert reader.calls == 1
+
+
+def test_burst_score_prefers_recalled_and_isolated_days():
+    from datetime import timedelta
+
+    from revitls.fast.select import DayPool, rank_days
+
+    start = date(2020, 1, 1)
+    pools = {start + timedelta(days=k): DayPool(start + timedelta(days=k), votes=10) for k in range(5)}  # one busy week
+    lone, recalled = date(2020, 6, 1), date(2020, 9, 1)
+    pools[lone] = DayPool(lone, votes=8)
+    pools[recalled] = DayPool(recalled, votes=8, recalls=4)
+    assert rank_days(pools)[0] == start
+    assert rank_days(pools, "burst")[:2] == [recalled, lone]
