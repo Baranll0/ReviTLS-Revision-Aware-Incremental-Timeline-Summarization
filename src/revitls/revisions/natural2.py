@@ -23,8 +23,8 @@ CASES2 = (
     _fix("italy_margin", "entities/Silvio_Berlusconi", r"vote|margin|majority", r"25,(?:000|224)", r"24,(?:000|755)",
          "2006-04-11", "2006-04-19", "2006-05-10"),
     _fix("florida_margin", "entities/Al_Gore", r"Bush|difference|lead|ahead", r"1,784", r"327|341", "2000-11-08", "2000-11-10", "2000-11-14"),
-    _fix("germany_refugees", "entities/Angela_Merkel", r"refugee|asylum|migrant|arriv", r"800,000",
-         r"(?:a|one|1(?:\.5)?) ?m(?:illion)?", "2015-08-19", "2015-09-14", "2015-12-31"),
+    _fix("germany_refugees", "entities/Angela_Merkel", r"^(?=.*German)(?=.*(?:refugee|asylum|migrant|people|arriv))", r"800,000",
+         r"(?<!half )(?:a|one|1(?:\.5)?) ?m(?:illion)?", "2015-08-19", "2015-09-14", "2015-12-31"),
     _fix("oil_for_food", _SAD, r"oil|UN\b|corruption|kickback", r"\$ ?10(?:\.1)? ?bn", r"\$ ?21(?:\.3)? ?bn", "2004-03-01", "2004-11-15", "2005-04-30"),
     _fix("nds_claim", "entities/Rupert_Murdoch", r"NDS|Canal", r"\$ ?1 ?bn", r"\$ ?3 ?(?:bn|billion)", "2002-03-12", "2002-03-14", "2002-04-30"),
     _fix("beckham_foot", "entities/David_Beckham", r"Beckham|heal|foot|metatarsal", r"eight weeks", r"six weeks", "2002-04-11", "2002-04-12", "2002-04-30"),
@@ -36,6 +36,10 @@ CASES2 = (
          (r"783", r"cholera|disease|outbreak|toll", "2008-12-11", "2008-12-19")),
     _two("n_gaza", "entities/John_Kerry", (r"5[0-5]\d", r"Gaza|Palestinian", "2014-07-20", "2014-07-21"),
          (r"6[0-3]\d", r"Gaza|Palestinian", "2014-07-22", "2014-07-23")),
+    _two("n_cholera_january", "entities/Robert_Mugabe", (r"5[67]\d|783", r"cholera|disease|outbreak|toll", "2008-12-04", "2008-12-19"),
+         (r"2,[23]\d\d|3,\d{3}|3,000", r"cholera|disease|outbreak|toll", "2009-01-15", "2009-02-10")),
+    _two("n_florida_overseas", "entities/Al_Gore", (r"300", r"Bush|lead|ahead|behind", "2000-11-14", "2000-11-18"), (r"930", r"Bush|lead|ahead", "2000-11-19", "2000-11-25")),
+    _two("n_florida_certified", "entities/Al_Gore", (r"930", r"Bush|lead|ahead", "2000-11-19", "2000-11-25"), (r"537", r"Bush|lead|won|margin", "2000-11-26", "2000-12-08")),
     # controls: two events of one kind
     _two("n_cole_embassies", _OBL, (r"17", r"Cole|sailor|Yemen|Aden", "2000-10-13", "2001-01-31"), (r"224", r"embass|Kenya|Tanzania|Nairobi", "2000-10-13", "2001-01-31")),
     _two("n_un_najaf", _SAD, (r"2[0-4]", r"(?:UN\b|United Nations).*(?:kill|bomb)", "2003-08-20", "2003-09-20"), (r"125|1[0-2]\d", r"Najaf|Hakim", "2003-08-30", "2003-09-20")),
@@ -50,6 +54,7 @@ CASES2 = (
 )
 # Listed before any system ran, with the reason. The result is also reported without them.
 DOUBTFUL2 = {
+    "samarra_toll": "the later reports present 54 as a claim that residents dispute",
     "nds_claim": "the $3bn is the same $1bn claim with treble damages, and later reports went back to $1bn",
     "beckham_foot": "the first prognosis was a range, six to eight weeks",
     "prisoner_release": "a decision that changed several times (530, 440, more than 500, 540)",

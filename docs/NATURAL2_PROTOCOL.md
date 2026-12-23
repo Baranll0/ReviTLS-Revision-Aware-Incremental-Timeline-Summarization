@@ -27,3 +27,5 @@
 45 konu, iki kalıp ailesiyle tarandı (yaklaşık 1.500 aday cümle). Her değerin ayrı bir haberde geçmesi şartını **12 düzeltme** karşıladı; 4'ü şüpheli olarak işaretlendi (`DOUBTFUL2`). 12 kontrol eklendi: 2 artan toplam, 10 aynı türden iki ayrı olay. Liste: `src/revitls/revisions/natural2.py`.
 
 12 < 15 olduğu için yukarıdaki kural geçerli: sonuç ne çıkarsa çıksın **"güç yetersiz"** diye raporlanır, kanıt sayılmaz. Nedeni verinin yapısı: konular kişilere göre toplanmış, bir olay çoğu zaman tek haberde geçiyor.
+
+**Koşu öncesi ek (24.12.2026, yine hiçbir sistem çalıştırılmadan).** Listeyi okurken üç eksik görüldü: `germany_refugees` kalıbı "half a million" ifadesini de yeni değer sayıyordu (düzeltildi), `samarra_toll` şüphelilere eklendi (şimdi 5), 3 artan toplam kontrolü eklendi (şimdi 15 kontrol). Liste bundan sonra kapalıdır. Kontrollerin 10'u adları farklı olaylardır; grafın bunları bağlaması zaten beklenmez, bu yüzden "en fazla 1 kontrol kaybı" ölçütü esas olarak 5 artan toplam için anlamlıdır.

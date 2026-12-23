@@ -9,7 +9,11 @@ from revitls.schemas import Article, TimelineEntry
 
 
 def load_reference_timelines(timelines_jsonl: Path) -> list[list[tuple[date, list[str]]]]:
-    """Load news-tls / Open-TLS timelines.jsonl into parsed (date, sentences) lists."""
+    """Load news-tls / Open-TLS timelines.jsonl into parsed (date, sentences) lists.
+
+    Empty timelines are skipped: 14 of the 36 Crisis lines are "[]". Until 24 Dec 2026 they were kept, which scored
+    every system 0 against them and shortened the target length. The 22 that remain are the published count.
+    """
     parsed: list[list[tuple[date, list[str]]]] = []
     with timelines_jsonl.open("r", encoding="utf-8") as f:
         for line in f:
@@ -19,7 +23,8 @@ def load_reference_timelines(timelines_jsonl: Path) -> list[list[tuple[date, lis
             items: list[tuple[date, list[str]]] = []
             for raw_date, sents in raw_tl:
                 items.append((date.fromisoformat(str(raw_date)[:10]), [str(s) for s in sents]))
-            parsed.append(items)
+            if items:
+                parsed.append(items)
     return parsed
 
 
