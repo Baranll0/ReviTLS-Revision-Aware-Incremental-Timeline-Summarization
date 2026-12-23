@@ -21,3 +21,9 @@
 **Başarı ölçütü.** Esas satır "Fast + Z3". (1) Hem grafsız sürümden hem LLM-TLS (7B)'den fazla düzeltme çözer, iki farkta da McNemar p < 0,05. (2) Şüpheliler çıkarılınca da ikisinden fazla çözer. (3) Grafsız sürüme göre en fazla 1 kontrol kaybeder. Z3 için aynı ölçüt ağırlıklı oylamaya karşı uygulanır. Tutmazsa "kanıtlanamadı" yazılır.
 
 **Koşu.** 5080'de bir kez, ayrı adla (`natural2`). `chains` ve `multisource` için raporlanacak v4.1 sayısı yeni tohumla alınır; 20261229'un hataları incelendi.
+
+## Tarama sonucu (24.12.2026, hiçbir sistem çalıştırılmadan)
+
+45 konu, iki kalıp ailesiyle tarandı (yaklaşık 1.500 aday cümle). Her değerin ayrı bir haberde geçmesi şartını **12 düzeltme** karşıladı; 4'ü şüpheli olarak işaretlendi (`DOUBTFUL2`). 12 kontrol eklendi: 2 artan toplam, 10 aynı türden iki ayrı olay. Liste: `src/revitls/revisions/natural2.py`.
+
+12 < 15 olduğu için yukarıdaki kural geçerli: sonuç ne çıkarsa çıksın **"güç yetersiz"** diye raporlanır, kanıt sayılmaz. Nedeni verinin yapısı: konular kişilere göre toplanmış, bir olay çoğu zaman tek haberde geçiyor.

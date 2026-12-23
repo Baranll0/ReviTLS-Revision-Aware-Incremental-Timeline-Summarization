@@ -143,20 +143,20 @@ def _hit(sents: list[str], want: Value, avoid: Value | None) -> int | None:
 
 
 def build_natural_suite(
-    raw_root: str | Path = "data/raw", sources: tuple[str, ...] | None = None
+    raw_root: str | Path = "data/raw", sources: tuple[str, ...] | None = None, cases: tuple[NaturalCase, ...] | None = None
 ) -> tuple[dict[str, list[Article]], list[NaturalCase]]:
-    """Return one article stream per case. Deterministic; needs only the raw T17 and Crisis files."""
+    """Return one article stream per case. Deterministic; needs only the raw article files."""
     root = Path(raw_root)
     streams: dict[str, list[Article]] = {}
-    chosen = [c for c in CASES if sources is None or c.source in sources]
+    chosen = [c for c in (CASES if cases is None else cases) if sources is None or c.source in sources]
     for source in dict.fromkeys(c.source for c in chosen):
-        cases = [c for c in chosen if c.source == source]
-        spans = [(date.fromisoformat(c.old.start), date.fromisoformat(c.new.end)) for c in cases]
+        here = [c for c in chosen if c.source == source]
+        spans = [(date.fromisoformat(c.old.start), date.fromisoformat(c.new.end)) for c in here]
         rows = [
             (d, i, sentences(t)) for d, i, t in _load(root, source)  # type: ignore[arg-type]
             if any(lo <= d <= hi for lo, hi in spans)
         ]
-        for case in cases:
+        for case in here:
             def pick(v: Value, avoid: Value | None) -> list[tuple[date, str, str]]:
                 found, seen = [], set()
                 for d, i, s in rows:
