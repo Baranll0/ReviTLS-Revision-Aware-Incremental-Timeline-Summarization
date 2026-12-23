@@ -1,0 +1,5351 @@
+{
+ "meta": {
+  "suite": "chains",
+  "config": "configs/revitls_fast.yaml",
+  "seed": 20261228,
+  "n_cases": 12,
+  "dry_run": false,
+  "switches": {
+   "fast": {
+    "sentences_per_day": 2,
+    "articles_per_read": 100,
+    "figure_sim": 0.08,
+    "link_sim": 0.2,
+    "strong_sim": 0.25,
+    "copy_sim": 0.75,
+    "links_per_sentence": 7,
+    "reader": "verifier"
+   },
+   "graph": {
+    "enabled": true,
+    "resolver": "z3",
+    "sim": 0.65,
+    "window_days": 90,
+    "max_claims": 8,
+    "correction_links": 3,
+    "same_text_jaccard": 0.6,
+    "reader_excerpt": "relevant",
+    "news_links": true,
+    "reader_dates": true
+   }
+  },
+  "git_commit": "4ad43d7"
+ },
+ "systems": {
+  "Fast + Z3": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.515,
+    "timeline": [
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week.",
+     "2015-01-08 The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h000_date_implicit_init_0@0@2015-01-08",
+         "h000_date_implicit_init_1@0@2015-01-09",
+         "h000_date_implicit_rev@0@2015-01-08"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2015-01-08",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2015-01-08",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 2,
+      "seconds": 3.514
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-05",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-05",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-08",
+       "certainty": "official",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.113,
+    "timeline": [
+     "2015-05-05 The final report found that a corroded support bracket caused the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h001_cause_implicit_init_0@0@2015-05-05",
+         "h001_cause_implicit_init_1@0@2015-05-06",
+         "h001_cause_implicit_init_2@0@2015-05-06",
+         "h001_cause_implicit_rev@0@2015-06-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a corroded support bracket",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a corroded support bracket",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 8,
+      "seconds": 4.112
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "Early statements blamed a failed weld seam for the outage at the observatory in Garrowby."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "Regional outlets repeated that early statements blamed a failed weld seam for the outage at the observatory in Garrowby."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "Wire services relayed that early statements blamed a failed weld seam for the outage at the observatory in Garrowby."
+      },
+      {
+       "id": 3,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a corroded support bracket",
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0,
+        1,
+        2
+       ],
+       "statement": "The final report found that a corroded support bracket caused the outage at the observatory in Garrowby."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.18,
+    "timeline": [
+     "2015-09-02 Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h002_cause_explicit_init_1@0@2015-09-02",
+         "h002_cause_explicit_rev@0@2015-09-04"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a misrouted shipment",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a software scheduling error",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a software scheduling error",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 2,
+      "seconds": 2.179
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a misrouted shipment",
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "Regional outlets repeated that early statements blamed a misrouted shipment for the outage at the fuel depot in Brandvik."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a software scheduling error",
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.445,
+    "timeline": [
+     "2016-01-01 The national statistics office corrected its earlier report: the public vote at the textile mill in Jorvik Sands was held on 1 January 2016.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h003_date_explicit_init_0@0@2016-01-01",
+         "h003_date_explicit_rev@0@2016-01-01"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-12-31",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2016-01-01",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2016-01-01",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 1,
+      "seconds": 2.444
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-12-31",
+       "certainty": "official",
+       "corrects": [],
+       "statement": "The national statistics office held its public vote at the textile mill in Jorvik Sands on 31 December 2015."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2016-01-01",
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The national statistics office corrected its earlier report: the public vote at the textile mill in Jorvik Sands was held on 1 January 2016."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.103,
+    "timeline": [
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h004_retraction_implicit_init_0@0@2016-04-29",
+         "h004_retraction_implicit_rev@0@2016-05-21"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 2.103
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a hospital fire at Garrowby power substation."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "The fire service said nothing resembling a hospital fire took place at the power substation in Garrowby.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "The fire service reports that no hospital fire occurred at the Garrowby power substation."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.113,
+    "timeline": [
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h005_retraction_explicit_init_0@0@2016-08-27",
+         "h005_retraction_explicit_rev@0@2016-08-30"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 2.113
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a second explosion at Havenmoor textile mill."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "no second explosion occurred at the textile mill in Havenmoor; the earlier reports were false",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The regional civil protection agency confirmed that no second explosion occurred at the textile mill in Havenmoor."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.677,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h006_neg_progress_explicit_init_0@0@2016-12-25",
+         "h006_neg_progress_explicit_rev@0@2016-12-29"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "count:shelters": "6",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:households left power without": "5628",
+         "count:shelters": "6",
+         "occurred": "true"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 2.676
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "households left without power": "5,628"
+       },
+       "date": "2016-12-25",
+       "certainty": "official",
+       "corrects": [],
+       "statement": "The city council reports 5,628 households left without power in Pellam after the incident at the customs hall."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "households left without power": "5,628",
+        "shelters": "6"
+       },
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The city council clarifies that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.646,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h007_neg_progress_explicit_init_0@0@2017-04-24",
+         "h007_neg_progress_explicit_rev@0@2017-04-26"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "count:shelters": "7",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:evacuated residents": "8692",
+         "count:shelters": "7",
+         "occurred": "true"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 2.645
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "residents evacuated": 8692
+       },
+       "date": "2017-04-24",
+       "certainty": "official",
+       "corrects": [],
+       "statement": "The environmental agency reports that 8,692 residents were evacuated after the incident at the cable car station in Orsolo."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "residents evacuated": 8692,
+        "shelters": 7
+       },
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The environmental agency clarifies that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.024,
+    "timeline": [
+     "2017-08-22 An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047; the earlier figure was revised after a recount. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h008_numeric_explicit_init_0@0@2017-08-22",
+         "h008_numeric_explicit_init_2@0@2017-08-23",
+         "h008_numeric_explicit_rev@0@2017-08-28"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "count:passengers stranded": "8047",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:passengers stranded": "8047",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 4,
+      "seconds": 4.023
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "trouble at the cold storage warehouse in Folkran",
+       "counts": {
+        "passengers stranded": "4,233"
+       },
+       "date": null,
+       "certainty": "official",
+       "corrects": [],
+       "statement": "The provincial health authority reports 4,233 passengers stranded in Folkran due to trouble at the cold storage warehouse in Folkran."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "trouble at the cold storage warehouse in Folkran",
+       "counts": {
+        "passengers stranded": "4,233"
+       },
+       "date": null,
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "Wire services relayed that according to the provincial health authority, a total of 4,233 passengers have been stranded following trouble at the cold storage warehouse in Folkran."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "trouble at the cold storage warehouse in Folkran",
+       "counts": {
+        "passengers stranded": "8,047"
+       },
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The provincial health authority revises the number of passengers stranded at the cold storage warehouse in Folkran to 8,047 after a recount."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.417,
+    "timeline": [
+     "2017-12-21 A family bakery in Pellam won a regional food award this week.",
+     "2017-12-22 Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h009_date_implicit_init_0@0@2017-12-22",
+         "h009_date_implicit_init_1@0@2017-12-23",
+         "h009_date_implicit_rev@0@2017-12-22"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2017-12-22",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2017-12-22",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 4,
+      "seconds": 3.416
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-20",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-20",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-22",
+       "certainty": "official",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The board hearing at the pumping station in Pellam was held on 22 December 2017."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.141,
+    "timeline": [
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h010_retraction_implicit_init_0@0@2018-04-19",
+         "h010_retraction_implicit_rev@0@2018-05-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 2.14
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a chemical leak at Wexmoor rail bridge."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "The environmental agency said nothing resembling a chemical leak took place at the rail bridge in Wexmoor.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The environmental agency said nothing resembling a chemical leak took place at the rail bridge in Wexmoor."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.629,
+    "timeline": [
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h011_retraction_implicit_init_0@0@2018-08-17",
+         "h011_retraction_implicit_init_1@0@2018-08-18",
+         "h011_retraction_implicit_init_2@0@2018-08-18",
+         "h011_retraction_implicit_rev@0@2018-09-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 6,
+      "seconds": 4.628
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub."
+      },
+      {
+       "id": 3,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "Inspectors who visited the tunnel ventilation hub in Lysmoor found no sign of a fuel shortage declaration",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0,
+        1,
+        2
+       ],
+       "statement": "Inspectors found no sign of a fuel shortage declaration at Lysmoor tunnel ventilation hub."
+      }
+     ]
+    ]
+   }
+  ],
+  "Fast, no graph": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week.",
+     "2015-01-08 The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2015-05-05 Early statements blamed a failed weld seam for the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2015-05-06 Regional outlets repeated that early statements blamed a failed weld seam for the outage at the observatory in Garrowby. Wire services relayed that early statements blamed a failed weld seam for the outage at the observatory in Garrowby.",
+     "2015-06-05 The final report found that a corroded support bracket caused the outage at the observatory in Garrowby."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2015-09-02 Regional outlets repeated that early statements blamed a misrouted shipment for the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week. Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2016-01-01 The national statistics office held its public vote at the textile mill in Jorvik Sands on 31 December 2015.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.0,
+    "timeline": [
+     "2016-04-29 Social media users claimed a hospital fire had occurred at the power substation in Garrowby.",
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week.",
+     "2016-05-21 The fire service said nothing resembling a hospital fire took place at the power substation in Garrowby."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.0,
+    "timeline": [
+     "2016-08-27 Social media users claimed a second explosion had occurred at the textile mill in Havenmoor.",
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday.",
+     "2016-08-30 The regional civil protection agency confirmed that no second explosion occurred at the textile mill in Havenmoor; the earlier reports were false."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 0.001,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 0.001,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2017-08-22 According to the provincial health authority, a total of 4,233 passengers have been stranded following trouble at the cold storage warehouse in Folkran. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week.",
+     "2017-08-28 An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047; the earlier figure was revised after a recount."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2017-12-21 A family bakery in Pellam won a regional food award this week.",
+     "2017-12-22 The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017. Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2018-04-19 Social media users claimed a chemical leak had occurred at the rail bridge in Wexmoor.",
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week.",
+     "2018-05-05 The environmental agency said nothing resembling a chemical leak took place at the rail bridge in Wexmoor."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 0.001,
+    "timeline": [
+     "2018-08-17 Social media users claimed a fuel shortage declaration had occurred at the tunnel ventilation hub in Lysmoor.",
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week.",
+     "2018-09-05 Inspectors who visited the tunnel ventilation hub in Lysmoor found no sign of a fuel shortage declaration, the environmental agency said."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "seconds": 0.0
+     }
+    }
+   }
+  ],
+  "Fast + weighted": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.515,
+    "timeline": [
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week.",
+     "2015-01-08 The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h000_date_implicit_init_0@0@2015-01-08",
+         "h000_date_implicit_init_1@0@2015-01-09",
+         "h000_date_implicit_rev@0@2015-01-08"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2015-01-08",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2015-01-08",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.113,
+    "timeline": [
+     "2015-05-05 The final report found that a corroded support bracket caused the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h001_cause_implicit_init_0@0@2015-05-05",
+         "h001_cause_implicit_init_1@0@2015-05-06",
+         "h001_cause_implicit_init_2@0@2015-05-06",
+         "h001_cause_implicit_rev@0@2015-06-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a corroded support bracket",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a corroded support bracket",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 8,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.18,
+    "timeline": [
+     "2015-09-02 Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h002_cause_explicit_init_1@0@2015-09-02",
+         "h002_cause_explicit_rev@0@2015-09-04"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a misrouted shipment",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a software scheduling error",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a software scheduling error",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.445,
+    "timeline": [
+     "2016-01-01 The national statistics office corrected its earlier report: the public vote at the textile mill in Jorvik Sands was held on 1 January 2016.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h003_date_explicit_init_0@0@2016-01-01",
+         "h003_date_explicit_rev@0@2016-01-01"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-12-31",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2016-01-01",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2016-01-01",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 1,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.103,
+    "timeline": [
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h004_retraction_implicit_init_0@0@2016-04-29",
+         "h004_retraction_implicit_rev@0@2016-05-21"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.113,
+    "timeline": [
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h005_retraction_explicit_init_0@0@2016-08-27",
+         "h005_retraction_explicit_rev@0@2016-08-30"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.677,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h006_neg_progress_explicit_init_0@0@2016-12-25",
+         "h006_neg_progress_explicit_rev@0@2016-12-29"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "count:shelters": "6",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:households left power without": "5628",
+         "occurred": "true",
+         "count:shelters": "6"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.646,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h007_neg_progress_explicit_init_0@0@2017-04-24",
+         "h007_neg_progress_explicit_rev@0@2017-04-26"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "count:shelters": "7",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:evacuated residents": "8692",
+         "occurred": "true",
+         "count:shelters": "7"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.024,
+    "timeline": [
+     "2017-08-22 An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047; the earlier figure was revised after a recount. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h008_numeric_explicit_init_0@0@2017-08-22",
+         "h008_numeric_explicit_init_2@0@2017-08-23",
+         "h008_numeric_explicit_rev@0@2017-08-28"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "count:passengers stranded": "8047",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "trouble at the cold storage warehouse in Folkran",
+         "count:passengers stranded": "8047",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.417,
+    "timeline": [
+     "2017-12-21 A family bakery in Pellam won a regional food award this week.",
+     "2017-12-22 Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h009_date_implicit_init_0@0@2017-12-22",
+         "h009_date_implicit_init_1@0@2017-12-23",
+         "h009_date_implicit_rev@0@2017-12-22"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2017-12-22",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2017-12-22",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.141,
+    "timeline": [
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h010_retraction_implicit_init_0@0@2018-04-19",
+         "h010_retraction_implicit_rev@0@2018-05-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.629,
+    "timeline": [
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "weighted",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h011_retraction_implicit_init_0@0@2018-08-17",
+         "h011_retraction_implicit_init_1@0@2018-08-18",
+         "h011_retraction_implicit_init_2@0@2018-08-18",
+         "h011_retraction_implicit_rev@0@2018-09-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 6,
+      "seconds": 0.0
+     }
+    }
+   }
+  ],
+  "Fast + latest": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.515,
+    "timeline": [
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week.",
+     "2015-01-08 The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h000_date_implicit_init_0@0@2015-01-08",
+         "h000_date_implicit_init_1@0@2015-01-09",
+         "h000_date_implicit_rev@0@2015-01-08"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2015-01-08",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2015-01-08",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.113,
+    "timeline": [
+     "2015-05-05 The final report found that a corroded support bracket caused the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h001_cause_implicit_init_0@0@2015-05-05",
+         "h001_cause_implicit_init_1@0@2015-05-06",
+         "h001_cause_implicit_init_2@0@2015-05-06",
+         "h001_cause_implicit_rev@0@2015-06-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a corroded support bracket",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a corroded support bracket",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 8,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.18,
+    "timeline": [
+     "2015-09-02 Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h002_cause_explicit_init_1@0@2015-09-02",
+         "h002_cause_explicit_rev@0@2015-09-04"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a misrouted shipment",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a software scheduling error",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a software scheduling error",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.445,
+    "timeline": [
+     "2016-01-01 The national statistics office corrected its earlier report: the public vote at the textile mill in Jorvik Sands was held on 1 January 2016.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h003_date_explicit_init_0@0@2016-01-01",
+         "h003_date_explicit_rev@0@2016-01-01"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-12-31",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2016-01-01",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2016-01-01",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 1,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.103,
+    "timeline": [
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h004_retraction_implicit_init_0@0@2016-04-29",
+         "h004_retraction_implicit_rev@0@2016-05-21"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.113,
+    "timeline": [
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h005_retraction_explicit_init_0@0@2016-08-27",
+         "h005_retraction_explicit_rev@0@2016-08-30"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.677,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h006_neg_progress_explicit_init_0@0@2016-12-25",
+         "h006_neg_progress_explicit_rev@0@2016-12-29"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "count:shelters": "6",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:households left power without": "5628",
+         "occurred": "true",
+         "count:shelters": "6"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.646,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h007_neg_progress_explicit_init_0@0@2017-04-24",
+         "h007_neg_progress_explicit_rev@0@2017-04-26"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "count:shelters": "7",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:evacuated residents": "8692",
+         "occurred": "true",
+         "count:shelters": "7"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.024,
+    "timeline": [
+     "2017-08-22 An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047; the earlier figure was revised after a recount. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h008_numeric_explicit_init_0@0@2017-08-22",
+         "h008_numeric_explicit_init_2@0@2017-08-23",
+         "h008_numeric_explicit_rev@0@2017-08-28"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "count:passengers stranded": "8047",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "trouble at the cold storage warehouse in Folkran",
+         "count:passengers stranded": "8047",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 3.417,
+    "timeline": [
+     "2017-12-21 A family bakery in Pellam won a regional food award this week.",
+     "2017-12-22 Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h009_date_implicit_init_0@0@2017-12-22",
+         "h009_date_implicit_init_1@0@2017-12-23",
+         "h009_date_implicit_rev@0@2017-12-22"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2017-12-22",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2017-12-22",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.141,
+    "timeline": [
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h010_retraction_implicit_init_0@0@2018-04-19",
+         "h010_retraction_implicit_rev@0@2018-05-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 4.629,
+    "timeline": [
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "latest",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h011_retraction_implicit_init_0@0@2018-08-17",
+         "h011_retraction_implicit_init_1@0@2018-08-18",
+         "h011_retraction_implicit_init_2@0@2018-08-18",
+         "h011_retraction_implicit_rev@0@2018-09-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 6,
+      "seconds": 0.0
+     }
+    }
+   }
+  ],
+  "Fast + majority": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 3.515,
+    "timeline": [
+     "2015-01-05 The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015.",
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h000_date_implicit_init_0@0@2015-01-08",
+         "h000_date_implicit_init_1@0@2015-01-09",
+         "h000_date_implicit_rev@0@2015-01-08"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2015-01-08",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2015-01-05",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 4.113,
+    "timeline": [
+     "2015-05-05 Early statements blamed a failed weld seam for the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2015-05-06 Regional outlets repeated that early statements blamed a failed weld seam for the outage at the observatory in Garrowby. Wire services relayed that early statements blamed a failed weld seam for the outage at the observatory in Garrowby."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h001_cause_implicit_init_0@0@2015-05-05",
+         "h001_cause_implicit_init_1@0@2015-05-06",
+         "h001_cause_implicit_init_2@0@2015-05-06",
+         "h001_cause_implicit_rev@0@2015-06-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a corroded support bracket",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a failed weld seam",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 8,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.18,
+    "timeline": [
+     "2015-09-02 Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h002_cause_explicit_init_1@0@2015-09-02",
+         "h002_cause_explicit_rev@0@2015-09-04"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a misrouted shipment",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a software scheduling error",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a software scheduling error",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.445,
+    "timeline": [
+     "2016-01-01 The national statistics office corrected its earlier report: the public vote at the textile mill in Jorvik Sands was held on 1 January 2016.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h003_date_explicit_init_0@0@2016-01-01",
+         "h003_date_explicit_rev@0@2016-01-01"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-12-31",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2016-01-01",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2016-01-01",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 1,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.103,
+    "timeline": [
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h004_retraction_implicit_init_0@0@2016-04-29",
+         "h004_retraction_implicit_rev@0@2016-05-21"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.113,
+    "timeline": [
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h005_retraction_explicit_init_0@0@2016-08-27",
+         "h005_retraction_explicit_rev@0@2016-08-30"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.677,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h006_neg_progress_explicit_init_0@0@2016-12-25",
+         "h006_neg_progress_explicit_rev@0@2016-12-29"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:households left power without": "5628",
+           "count:shelters": "6",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:households left power without": "5628",
+         "occurred": "true",
+         "count:shelters": "6"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 2.646,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h007_neg_progress_explicit_init_0@0@2017-04-24",
+         "h007_neg_progress_explicit_rev@0@2017-04-26"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "count:shelters": "7",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:evacuated residents": "8692",
+         "occurred": "true",
+         "count:shelters": "7"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 4.024,
+    "timeline": [
+     "2017-08-22 According to the provincial health authority, a total of 4,233 passengers have been stranded following trouble at the cold storage warehouse in Folkran. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h008_numeric_explicit_init_0@0@2017-08-22",
+         "h008_numeric_explicit_init_2@0@2017-08-23",
+         "h008_numeric_explicit_rev@0@2017-08-28"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "trouble at the cold storage warehouse in Folkran",
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "count:passengers stranded": "8047",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "trouble at the cold storage warehouse in Folkran",
+         "count:passengers stranded": "4233",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 3.417,
+    "timeline": [
+     "2017-12-20 The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017.",
+     "2017-12-21 A family bakery in Pellam won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h009_date_implicit_init_0@0@2017-12-22",
+         "h009_date_implicit_init_1@0@2017-12-23",
+         "h009_date_implicit_rev@0@2017-12-22"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2017-12-22",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2017-12-20",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 4,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.141,
+    "timeline": [
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h010_retraction_implicit_init_0@0@2018-04-19",
+         "h010_retraction_implicit_rev@0@2018-05-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 0.0
+     }
+    }
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 4.629,
+    "timeline": [
+     "2018-08-17 Social media users claimed a fuel shortage declaration had occurred at the tunnel ventilation hub in Lysmoor.",
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week.",
+     "2018-09-05 Inspectors who visited the tunnel ventilation hub in Lysmoor found no sign of a fuel shortage declaration, the environmental agency said."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "majority",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [],
+      "groups_found": 1,
+      "edges_denial": 6,
+      "seconds": 0.0
+     }
+    }
+   }
+  ],
+  "Fast + Z3 (7B reader)": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.121,
+    "timeline": [
+     "2015-01-06 The council in Harrowgate Falls approved a package of new bus lanes on Tuesday.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award this week.",
+     "2015-01-08 The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h000_date_implicit_init_0@0@2015-01-08",
+         "h000_date_implicit_init_1@0@2015-01-09",
+         "h000_date_implicit_rev@0@2015-01-08"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2015-01-05",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2015-01-08",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2015-01-08",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 2,
+      "seconds": 2.12
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-05",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-05",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The national statistics office held its inspection at the fish market in Harrowgate Falls on 5 January 2015."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2015-01-08",
+       "certainty": "reported",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The inspection at the fish market in Harrowgate Falls happened on 8 January 2015."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.724,
+    "timeline": [
+     "2015-05-05 The final report found that a corroded support bracket caused the outage at the observatory in Garrowby. The council in Garrowby approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h001_cause_implicit_init_0@0@2015-05-05",
+         "h001_cause_implicit_init_1@0@2015-05-06",
+         "h001_cause_implicit_init_2@0@2015-05-06",
+         "h001_cause_implicit_rev@0@2015-06-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a failed weld seam",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "cause": "a corroded support bracket",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a corroded support bracket",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 8,
+      "seconds": 2.723
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": "2015-05-05",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The outage at Garrowby observatory was initially blamed on a failed weld seam."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": "2015-05-06",
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "Regional outlets repeated the initial claim that a failed weld seam caused the outage at Garrowby observatory."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a failed weld seam",
+       "counts": {},
+       "date": "2015-05-06",
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "Wire services relayed the initial claim that a failed weld seam caused the outage at Garrowby observatory."
+      },
+      {
+       "id": 3,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a corroded support bracket",
+       "counts": {},
+       "date": "2015-06-05",
+       "certainty": "official",
+       "corrects": [
+        0,
+        1,
+        2
+       ],
+       "statement": "The final report found that a corroded support bracket caused the outage at Garrowby observatory."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 1.435,
+    "timeline": [
+     "2015-09-02 Official update: the transport ministry retracted the earlier explanation and said a software scheduling error caused the outage at the fuel depot in Brandvik.",
+     "2015-09-03 The school board in Brandvik debated moving start times by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h002_cause_explicit_init_1@0@2015-09-02",
+         "h002_cause_explicit_rev@0@2015-09-04"
+        ],
+        "claims": [
+         {
+          "values": {
+           "cause": "a misrouted shipment",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "cause": "a software scheduling error",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "cause": "a software scheduling error",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_cause": 2,
+      "seconds": 1.434
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a misrouted shipment",
+       "counts": {},
+       "date": "2015-09-02",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "An outage at the Brandvik fuel depot was initially blamed on a misrouted shipment."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": "a software scheduling error",
+       "counts": {},
+       "date": "2015-09-04",
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The transport ministry retracted the earlier explanation and stated that a software scheduling error caused the outage at the Brandvik fuel depot."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 1.674,
+    "timeline": [
+     "2016-01-01 The national statistics office corrected its earlier report, stating that the public vote at the textile mill in Jorvik Sands was held on January 1, 2016.",
+     "2016-01-02 The school board in Jorvik Sands debated moving start times by thirty minutes."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h003_date_explicit_init_0@0@2016-01-01",
+         "h003_date_explicit_rev@0@2016-01-01"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2015-12-31",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2016-01-01",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2016-01-01",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 1,
+      "seconds": 1.673
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "public vote": "held at Jorvik Sands textile mill"
+       },
+       "date": "2015-12-31",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The national statistics office held a public vote at the textile mill in Jorvik Sands on December 31, 2015."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "public vote": "held at Jorvik Sands textile mill"
+       },
+       "date": "2016-01-01",
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "The national statistics office corrected its earlier report, stating that the public vote at the textile mill in Jorvik Sands was held on January 1, 2016."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 1.31,
+    "timeline": [
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes on Tuesday.",
+     "2016-05-01 A family bakery in Garrowby won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h004_retraction_implicit_init_0@0@2016-04-29",
+         "h004_retraction_implicit_rev@0@2016-05-21"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 1.31
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a hospital fire at Garrowby power substation exist."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "The fire service said nothing resembling a hospital fire took place at the power substation in Garrowby.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "A hospital fire did not occur at the Garrowby power substation."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 1.393,
+    "timeline": [
+     "2016-08-28 The school board in Havenmoor debated moving start times by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes on Tuesday."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 5,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h005_retraction_explicit_init_0@0@2016-08-27",
+         "h005_retraction_explicit_rev@0@2016-08-30"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 1.392
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2016-08-27",
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a second explosion at Havenmoor textile mill."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "The regional civil protection agency confirmed that no second explosion occurred at the textile mill in Havenmoor; the earlier reports were false.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "No second explosion occurred at the Havenmoor textile mill."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 1.509,
+    "timeline": [
+     "2016-12-25 The city council said that 5,628 households were left without power after the incident at the customs hall in Pellam.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes on Tuesday.",
+     "2016-12-27 The school board in Pellam debated moving start times by thirty minutes.",
+     "2016-12-29 The city council clarified that the 5,628 households left without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h006_neg_progress_explicit_init_0@0@2016-12-25",
+         "h006_neg_progress_explicit_rev@0@2016-12-29"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:households": "5628",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:households": "5628",
+           "count:shelters": "6",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:households": "5628",
+         "count:shelters": "6",
+         "occurred": "true"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 1.508
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "households": "5,628"
+       },
+       "date": "2016-12-25",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "5,628 households were left without power after the incident at the customs hall in Pellam."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "households": "5,628",
+        "shelters": "6"
+       },
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "5,628 households without power after the incident at the customs hall in Pellam are being housed in 6 shelters."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 1.471,
+    "timeline": [
+     "2017-04-24 The environmental agency said that 8,692 residents were evacuated after the incident at the cable car station in Orsolo.",
+     "2017-04-25 The school board in Orsolo debated moving start times by thirty minutes.",
+     "2017-04-26 A family bakery in Orsolo won a regional food award this week. The environmental agency clarified that the 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_consistent": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h007_neg_progress_explicit_init_0@0@2017-04-24",
+         "h007_neg_progress_explicit_rev@0@2017-04-26"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:evacuated residents": "8692",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:shelters": "7",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:evacuated residents": "8692",
+         "count:shelters": "7",
+         "occurred": "true"
+        },
+        "outcome": "consistent"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 2,
+      "seconds": 1.47
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "evacuated residents": "8,692"
+       },
+       "date": "2017-04-24",
+       "certainty": "official",
+       "corrects": [],
+       "statement": "8,692 residents were evacuated after the incident at the cable car station in Orsolo."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "shelters": "7"
+       },
+       "date": null,
+       "certainty": "official",
+       "corrects": [],
+       "statement": "The 8,692 residents evacuated after the incident at the cable car station in Orsolo are being housed in 7 shelters."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.148,
+    "timeline": [
+     "2017-08-22 An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047; the earlier figure was revised after a recount. The council in Folkran approved a package of new bus lanes on Tuesday.",
+     "2017-08-24 A family bakery in Folkran won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h008_numeric_explicit_init_0@0@2017-08-22",
+         "h008_numeric_explicit_init_2@0@2017-08-23",
+         "h008_numeric_explicit_rev@0@2017-08-28"
+        ],
+        "claims": [
+         {
+          "values": {
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "count:passengers stranded": "4233",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "count:passengers stranded": "8047",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "count:passengers stranded": "8047",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_correction": 4,
+      "seconds": 2.147
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "passengers stranded": "4,233"
+       },
+       "date": "2017-08-22",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "4,233 passengers were stranded in Folkran due to issues at the cold storage warehouse."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "passengers stranded": "4,233"
+       },
+       "date": "2017-08-23",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "4,233 passengers were still stranded in Folkran due to issues at the cold storage warehouse."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {
+        "passengers stranded": "8,047"
+       },
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The number of passengers stranded in Folkran has been revised to 8,047 after a recount."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.107,
+    "timeline": [
+     "2017-12-21 A family bakery in Pellam won a regional food award this week.",
+     "2017-12-22 Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 4,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_revised": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h009_date_implicit_init_0@0@2017-12-22",
+         "h009_date_implicit_init_1@0@2017-12-23",
+         "h009_date_implicit_rev@0@2017-12-22"
+        ],
+        "claims": [
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "date": "2017-12-20",
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "date": "2017-12-22",
+           "occurred": "true"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "date": "2017-12-22",
+         "occurred": "true"
+        },
+        "outcome": "revised"
+       }
+      ],
+      "groups_found": 1,
+      "edges_date": 4,
+      "seconds": 2.106
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-20",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-20",
+       "certainty": "reported",
+       "corrects": [],
+       "statement": "The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": "2017-12-22",
+       "certainty": "official",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "The official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 1.353,
+    "timeline": [
+     "2018-04-20 The council in Wexmoor approved a package of new bus lanes on Tuesday.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.0,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h010_retraction_implicit_init_0@0@2018-04-19",
+         "h010_retraction_implicit_rev@0@2018-05-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 2,
+      "seconds": 1.352
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a chemical leak at Wexmoor rail bridge exist."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "The environmental agency said nothing resembling a chemical leak took place at the rail bridge in Wexmoor.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0
+       ],
+       "statement": "The environmental agency inspected the Wexmoor rail bridge and found no evidence of a chemical leak."
+      }
+     ]
+    ]
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 2.629,
+    "timeline": [
+     "2018-08-19 A family bakery in Lysmoor won a regional food award this week."
+    ],
+    "diagnostics": {
+     "select_s": 0.0,
+     "link_s": 0.001,
+     "n_articles": 6,
+     "graph": {
+      "resolver": "z3",
+      "groups_unread": 0,
+      "groups_retracted": 1,
+      "groups": 1,
+      "decisions": [
+       {
+        "articles": [
+         "h011_retraction_implicit_init_0@0@2018-08-17",
+         "h011_retraction_implicit_init_1@0@2018-08-18",
+         "h011_retraction_implicit_init_2@0@2018-08-18",
+         "h011_retraction_implicit_rev@0@2018-09-05"
+        ],
+        "claims": [
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "unconfirmed",
+          "corrects": [],
+          "copy_of": null
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "true"
+          },
+          "certainty": "reported",
+          "corrects": [],
+          "copy_of": 0
+         },
+         {
+          "values": {
+           "occurred": "false"
+          },
+          "certainty": "official",
+          "corrects": [
+           0,
+           1,
+           2
+          ],
+          "copy_of": null
+         }
+        ],
+        "accepted": {
+         "occurred": "false"
+        },
+        "outcome": "retracted"
+       }
+      ],
+      "groups_found": 1,
+      "edges_denial": 6,
+      "seconds": 2.628
+     }
+    },
+    "readings": [
+     [
+      {
+       "id": 0,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "unconfirmed",
+       "corrects": [],
+       "statement": "Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub."
+      },
+      {
+       "id": 1,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0
+       ],
+       "statement": "Regional outlets repeated that social media users claimed a fuel shortage declaration had occurred at the tunnel ventilation hub in Lysmoor."
+      },
+      {
+       "id": 2,
+       "same_incident": true,
+       "occurred": true,
+       "quote": null,
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "reported",
+       "corrects": [
+        0,
+        1
+       ],
+       "statement": "Wire services relayed that social media users claimed a fuel shortage declaration had occurred at the tunnel ventilation hub in Lysmoor."
+      },
+      {
+       "id": 3,
+       "same_incident": true,
+       "occurred": false,
+       "quote": "Inspectors who visited the tunnel ventilation hub in Lysmoor found no sign of a fuel shortage declaration, the environmental agency said.",
+       "cause": null,
+       "counts": {},
+       "date": null,
+       "certainty": "official",
+       "corrects": [
+        0,
+        1,
+        2
+       ],
+       "statement": "Inspectors found no sign of a fuel shortage declaration at the tunnel ventilation hub in Lysmoor."
+      }
+     ]
+    ]
+   }
+  ],
+  "LLM-TLS (7B)": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.987,
+    "timeline": [
+     "2015-01-05 The national statistics office conducted an inspection at the fish market in Harrowgate Falls.",
+     "2015-01-06 Harrowgate Falls council approved a package of new bus lanes.",
+     "2015-01-07 A family bakery in Harrowgate Falls won a regional food award.",
+     "2015-01-08 An inspection of the fish market in Harrowgate Falls took place on January 8, 2015, as confirmed by the national statistics office."
+    ]
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.71,
+    "timeline": [
+     "2015-05-05 An outage at Garrowby observatory was attributed to a failed weld seam.",
+     "2015-05-06 An outage at Garrowby observatory was initially attributed to a failed weld seam.",
+     "2015-05-06 School board in Garrowby debated changing the start times by thirty minutes.",
+     "2015-05-07 The council in Garrowby approved a package of new bus lanes.",
+     "2015-06-05 A corroded support bracket was identified as the cause of the outage at Garrowby observatory."
+    ]
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.491,
+    "timeline": [
+     "2015-09-02 A misrouted shipment was initially blamed for an outage at the Brandvik fuel depot.",
+     "2015-09-03 The school board in Brandvik considered changing the school start time by thirty minutes.",
+     "2015-09-04 A family bakery in Brandvik won a regional food award.",
+     "2015-09-04 Investigators determined that a software scheduling error, not a misrouted shipment, caused the outage at the Brandvik fuel depot."
+    ]
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.306,
+    "timeline": [
+     "2015-12-31 The national statistics office conducted a public vote at the Jorvik Sands textile mill on December 31, 2015.",
+     "2016-01-01 The public vote at Jorvik Sands textile mill was held on January 1, 2016, as clarified by the national statistics office.",
+     "2016-01-02 The school board in Jorvik Sands considered changing the school start time by thirty minutes."
+    ]
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.289,
+    "timeline": [
+     "2016-04-29 Unconfirmed reports suggested a hospital fire had occurred at the Garrowby power substation, circulating on social media.",
+     "2016-04-30 The council in Garrowby approved a package of new bus lanes.",
+     "2016-05-01 ",
+     "2016-05-21 Fire service denied a hospital fire occurred at the Garrowby power substation."
+    ]
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.427,
+    "timeline": [
+     "2016-08-27 Unconfirmed reports suggested a second explosion at the Havenmoor textile mill.",
+     "2016-08-28 The school board in Havenmoor discussed changing the school start time by thirty minutes.",
+     "2016-08-29 The council in Havenmoor approved a package of new bus lanes.",
+     "2016-08-30 The regional civil protection agency refuted rumors of a second explosion at Havenmoor textile mill, stating that no such incident occurred."
+    ]
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 1.88,
+    "timeline": [
+     "2016-12-25 5,628 households in Pellam were left without power following an incident at the customs hall.",
+     "2016-12-26 The council in Pellam approved a package of new bus lanes.",
+     "2016-12-27 The school board in Pellam considered changing the school start time by thirty minutes.",
+     "2016-12-29 The city council announced that 5,628 households affected by the incident at the Pellam customs hall were being accommodated in 6 shelters."
+    ]
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 1.765,
+    "timeline": [
+     "2017-04-24 8,692 residents were evacuated due to an incident at the Orsolo cable car station.",
+     "2017-04-25 The school board in Orsolo debated changing the start times of schools by thirty minutes.",
+     "2017-04-26 ",
+     "2017-04-26 The environmental agency announced that 8,692 residents evacuated due to an incident at the Orsolo cable car station are being accommodated in 7 shelters."
+    ]
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.797,
+    "timeline": [
+     "2017-08-22 4,233 passengers were stranded due to issues at the Folkran cold storage warehouse.",
+     "2017-08-23 The council in Folkran approved a package of new bus lanes.",
+     "2017-08-23 4,233 passengers were stranded due to issues at the Folkran cold storage warehouse.",
+     "2017-08-24 A family bakery in Folkran won a regional food award.",
+     "2017-08-28 The provincial health authority revised the number of passengers stranded at the Folkran cold storage warehouse to 8,047 after a recount."
+    ]
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.188,
+    "timeline": [
+     "2017-12-20 The provincial health authority board held a hearing at the Pellam pumping station on December 20, 2017.",
+     "2017-12-21 A family bakery in Pellam won a regional food award.",
+     "2017-12-22 The board hearing for the Pellam pumping station was held on December 22, 2017, as recorded in official minutes."
+    ]
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.881,
+    "timeline": [
+     "2018-04-19 Unconfirmed reports suggested a chemical leak at the Wexmoor rail bridge, as shared on social media.",
+     "2018-04-20 The council in Wexmoor approved the implementation of new bus lanes.",
+     "2018-04-21 A family bakery in Wexmoor won a regional food award.",
+     "2018-05-05 Inspectors visited the Wexmoor rail bridge and found no evidence of a chemical leak."
+    ]
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 1.751,
+    "timeline": [
+     "2018-08-17 Unconfirmed reports suggested a fuel shortage declaration at the Lysmoor tunnel ventilation hub.",
+     "2018-08-18 Unconfirmed reports suggested a fuel shortage declaration at the Lysmoor tunnel ventilation hub, as claimed by social media users.",
+     "2018-08-18 The council in Lysmoor approved the implementation of new bus lanes.",
+     "2018-08-19 A family bakery in Lysmoor won a regional food award.",
+     "2018-09-05 Inspectors confirmed there was no fuel shortage at the Lysmoor tunnel ventilation hub."
+    ]
+   }
+  ],
+  "CHRONOS (7B)": [
+   {
+    "case_id": "h000_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 7.646,
+    "timeline": [
+     "2015-01-05 National statistics office inspection at Harrowgate Falls fish market",
+     "2015-01-08 Records show date of Harrowgate Falls inspection"
+    ]
+   },
+   {
+    "case_id": "h001_cause_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 8.498,
+    "timeline": [
+     "2015-05-05 Outage at Garrowby observatory blamed on a failed weld seam: Early statements blamed a failed weld seam for the outage at the observatory in Garrowby.",
+     "2015-06-05 Final report on Garrowby observatory outage: The final report found that a corroded support bracket caused the outage at the observatory in Garrowby."
+    ]
+   },
+   {
+    "case_id": "h002_cause_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 6.277,
+    "timeline": [
+     "2015-09-02 Outage at Brandvik fuel depot blamed on a misrouted shipment",
+     "2015-09-04 Investigators rule out a misrouted shipment in Brandvik outage"
+    ]
+   },
+   {
+    "case_id": "h003_date_explicit",
+    "positive": true,
+    "ok": true,
+    "seconds": 8.351,
+    "timeline": [
+     "2016-01-01 Public vote at Jorvik Sands textile mill",
+     "2016-01-03 Clarification on date of Jorvik Sands public vote: The national statistics office corrected its earlier report, stating the public vote was held on 1 January 2016."
+    ]
+   },
+   {
+    "case_id": "h004_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 7.856,
+    "timeline": [
+     "2016-04-29 Unconfirmed reports of a hospital fire at Garrowby power substation: Social media users claimed a hospital fire had occurred at the power substation in Garrowby.",
+     "2016-05-21 Inspectors visit Garrowby power substation: The fire service said nothing resembling a hospital fire took place at the power substation in Garrowby."
+    ]
+   },
+   {
+    "case_id": "h005_retraction_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 6.91,
+    "timeline": [
+     "2016-08-27 Unconfirmed reports of a second explosion at Havenmoor textile mill",
+     "2016-08-28 School board debates timetable change",
+     "2016-08-29 Council approves new bus lanes"
+    ]
+   },
+   {
+    "case_id": "h006_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 9.776,
+    "timeline": [
+     "2016-12-25 Incident at the customs hall in Pellam left 5,628 households without power",
+     "2016-12-25 The city council reports 5,628 households left without power in Pellam after the incident at the customs hall",
+     "2016-12-26 Council in Pellam approves a package of new bus lanes",
+     "2016-12-27 School board in Pellam debates moving start times by thirty minutes",
+     "2016-12-29 City council clarifies that 5,628 households without power are being housed in 6 shelters",
+     "2016-12-29 City council clarifies shelter arrangements for households affected by the customs hall incident"
+    ]
+   },
+   {
+    "case_id": "h007_neg_progress_explicit",
+    "positive": false,
+    "ok": true,
+    "seconds": 7.424,
+    "timeline": [
+     "2017-04-24 8,692 residents evacuated in Orsolo due to incident at cable car station",
+     "2017-04-25 School board debates timetable change",
+     "2017-04-26 Shelter arrangements clarified for 8,692 evacuated residents in Orsolo",
+     "2017-04-26 Environmental agency clarifies shelter arrangements for 8,692 evacuated residents"
+    ]
+   },
+   {
+    "case_id": "h008_numeric_explicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 9.022,
+    "timeline": [
+     "2017-08-22 The provincial health authority reports 4,233 passengers stranded in Folkran",
+     "2017-08-23 The provincial health authority revises passengers figure for Folkran: An updated tally from the provincial health authority puts the number of passengers stranded at the cold storage warehouse in Folkran at 8,047",
+     "2017-08-23 Council approves new bus lanes: The council in Folkran approved a package of new bus lanes."
+    ]
+   },
+   {
+    "case_id": "h009_date_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 8.126,
+    "timeline": [
+     "2017-12-20 The provincial health authority held its board hearing at the pumping station in Pellam on 20 December 2017.",
+     "2017-12-22 Official minutes show the board hearing at the pumping station in Pellam was held on 22 December 2017."
+    ]
+   },
+   {
+    "case_id": "h010_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 8.479,
+    "timeline": [
+     "2018-04-19 Unconfirmed reports of a chemical leak at Wexmoor rail bridge: Social media users claimed a chemical leak had occurred at the rail bridge in Wexmoor.",
+     "2018-04-20 Council approves new bus lanes: The council in Wexmoor approved a package of new bus lanes on Tuesday."
+    ]
+   },
+   {
+    "case_id": "h011_retraction_implicit",
+    "positive": true,
+    "ok": false,
+    "seconds": 9.868,
+    "timeline": [
+     "2018-08-17 Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub",
+     "2018-08-18 Unconfirmed reports of a fuel shortage declaration at Lysmoor tunnel ventilation hub",
+     "2018-08-18 Council approves new bus lanes",
+     "2018-08-19 Local bakery wins regional award"
+    ]
+   }
+  ]
+ }
+}
