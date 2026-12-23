@@ -67,7 +67,7 @@ Routine decisions are cached in Phase 1 and not recomputed after a revision. AR/
 
 ## 23.12.2026 — ReviTLS v2: RTX 5080 makinesinde çalıştırılacaklar
 
-Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. `check`, `calibrate` ve `tune` 23.12.2026'da koşuldu; **sıradaki adım bu bölümün sonundaki `v2_final`**. Aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).
+Dal: `v2-hiz`. v2, dondurulmuş sistemin üstüne beş ayar ekler: sıkı sonda, tek çağrı, modelsiz sorgu, gerekçesiz karar ve kardeş birleştirme. `check`, `calibrate` ve `tune` 23.12.2026'da koşuldu; `v2_final` sonuçları ve **sıradaki adım (`compare`) bu bölümün sonunda**. Aşağıdaki "Final Results" bölümü dondurulmuş sisteme aittir. Çıktılar `outputs/v2/` altına yazılır, `outputs/final/` değişmez. Ayrıntı: [`docs/RUN_V2_ON_5080.md`](docs/RUN_V2_ON_5080.md).
 
 Makinede proje kurulu değilse önce [`docs/RUN_ON_5080.md`](docs/RUN_ON_5080.md) içindeki kurulum adımlarını yapın. Komutlar proje klasöründe çalıştırılır.
 
@@ -140,7 +140,7 @@ git push
   - **`lexical` & `norationale`:** `14B` süresini `407s → 317s / 283s` seviyesine düşürerek hız kazandırır (`lexical` sıfır kayıp, `norationale` yalnızca `0/1` fark).
   - **Önerilen kesin `v2` kombinasyonu (`report` & `t17` için):** `siblings` + `lexical` + `norationale` (ve `single` kapalı).
 
-### 23.12.2026 — Sıradaki adım: `v2_final` (`confirm`, `report`, `t17`)
+### 23.12.2026 — `v2_final` adımları (`confirm`, `report`, `t17`; tamamlandı)
 
 `tune` sonucuna göre v2 üç ayara indirildi: **kardeş birleştirme + modelsiz sorgu + gerekçesiz karar** (`configs/hybrid_revitls_v2_final.yaml`). Tek çağrı ve sıkı sonda çıkarıldı. Bu üçlü birlikte henüz koşulmadı; yukarıdaki tablo ayar seçmek için kullanıldığından **raporlanacak sonuç değildir**. Raporlanacak rakam `report` aşamasından gelir.
 
@@ -167,6 +167,61 @@ git add outputs/v2
 git commit -m "results: v2 final confirm, report and T17"
 git push
 ```
+
+### 23.12.2026 16:22 — `v2_final` sonuçları (`confirm`, `report`, `t17`)
+
+Kaynak: `outputs/v2/`, commit `61e5b2d`. v2_final = kardeş birleştirme + modelsiz sorgu + gerekçesiz karar.
+
+**Düzeltme testi, raporlanacak koşu** (tohum `20261225`; yeni tohum, aynı üretici; 80 pozitif + 30 negatif):
+
+| Sistem | Çözülen düzeltme | Negatif kontrol | Yanlış geri çekme |
+| :--- | :---: | :---: | :---: |
+| **ReviTLS v2_final** | **54/80** (0,675) | 29/30 | 0 |
+| ReviTLS (dondurulmuş) | 45/80 (0,562) | 30/30 | 0 |
+| LLM-TLS (7B) | 0/80 | 30/30 | 0 |
+| LLM-TLS + 90d + latest + 14B | 0/80 | 30/30 | 0 |
+
+- Dondurulmuş sisteme göre 9 kazanç, 0 kayıp (kesin McNemar p = 0,004). `confirm` (tohum `20261224`): 55/80, negatif 30/30.
+- Bozulan tek negatif: 14B özeti yeniden yazarken doğru sayıyı (5.955) düşürdü; haber geri çekilmedi.
+- **Bu koşunun süreleri karşılaştırılmaz:** 7B aynı 94.520 token için v2 koşusunda %25 daha uzun sürdü. Temiz ölçüm `timing` aşamasından gelecek. `confirm` tohumunda hız 1,27 kattı (1021 → 807 sn).
+
+**T17, 9 konu ortalaması:**
+
+| Sistem | Date-F1 | AR-1 | AR-2 | Concat-R1 | Concat-R2 | Süre (sn/konu) |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| **ReviTLS v2_final** | 0,445 | 0,101 | 0,017 | **0,426** | 0,117 | 1.492 |
+| ReviTLS (dondurulmuş) | 0,457 | 0,103 | 0,017 | 0,416 | 0,115 | 1.916 |
+| LLM-TLS (7B) | **0,487** | 0,099 | 0,022 | 0,369 | 0,109 | 236 |
+| LLM-TLS (14B) | 0,469 | **0,107** | **0,022** | 0,410 | **0,118** | 578 |
+| CHRONOS (7B, yerel uyarlama) | 0,268 | 0,047 | 0,009 | 0,158 | 0,046 | **30** |
+| CHRONOS (14B, yerel uyarlama) | 0,215 | 0,041 | 0,007 | 0,145 | 0,041 | 47 |
+
+- Dondurulmuş sisteme göre Date-F1 üç konuda arttı, üçünde düştü, üçünde aynı kaldı.
+- Kardeş birleştirme T17'de yalnızca 2 kez çalıştı (ikisi de `bpoil`): düzeltme testindeki kazanç gerçek haberde gösterilmiş değildir.
+- CHRONOS satırları makaledeki 72B sistem değil, 2 tur ve 15 haberlik yerel uyarlamadır.
+
+### 23.12.2026 — Sıradaki adım: LLM-TLS ve CHRONOS ile düzeltme kıyaslaması
+
+CHRONOS düzeltme testinde hiç koşulmadı. `compare` her düzeltme zincirini ayrı konu olarak beş sisteme (ReviTLS v2_final, LLM-TLS 7B/14B, CHRONOS 7B/14B) verir ve yalnızca üretilen çizelgenin metnini puanlar. `strict`: eski bilgi hiç geçmez. `lenient`: eski bilgi ancak yalanlanırken ya da düzeltilirken geçebilir.
+
+```powershell
+git fetch
+git checkout v2-hiz
+git pull
+
+# 1) ReviTLS / LLM-TLS / CHRONOS (~1,5-2 saat, tahmin)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage compare
+
+# 2) Temiz süre ölçümü (~35 dk, makine boşken; yalnızca saniyeler kullanılır)
+powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage timing
+
+# 3) Sonuçları gönder
+git add outputs/v2
+git commit -m "results: v2 baseline comparison and timing"
+git push
+```
+
+İsteğe bağlı: `-Stage crisis`, v2_final'i Crisis korpusunda koşar. Dondurulmuş sistemde dört konu toplam yaklaşık 16 saatti; 7B önbelleği duruyorsa kısalır.
 
 ## 23.11.2026 — RTX 5080 makinesinde çalıştırılacaklar
 

@@ -17,7 +17,9 @@ klasörüne dokunmaz; bütün çıktılar `outputs/v2` altına yazılır.
 modelsiz sorgu + gerekçesiz karar**. Tek çağrı 9 tarih düzeltmesi kaybettirdiği için, sıkı sonda 110 vakanın hiçbirini
 değiştirmediği için çıkarıldı. `hybrid_revitls_v2.yaml` beş ayarın birlikte olduğu eski denemedir, `tune` kaydı için duruyor.
 
-Sıradaki: `confirm`, sonra `report` ve `t17`.
+`confirm`, `report` ve `t17` de tamamlandı; sonuçlar `README.md` içinde. **Sıradaki: `compare` ve `timing`** (komutlar README'de).
+
+Tamamlanan `confirm` adımı:
 
 ```powershell
 git pull

@@ -6,13 +6,16 @@
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage confirm    # seed 1: the final three-switch v2, once
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage report     # seed 2: only after confirm passed
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage t17
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage compare    # v2 vs LLM-TLS vs CHRONOS on the correction chains
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage timing     # frozen and v2_final back to back, seconds only
+#   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage crisis     # long; v2_final on the Crisis corpus
 #   powershell -ExecutionPolicy Bypass -File scripts\run_v2_5080.ps1 -Stage parallel   # wall-clock only; see docs\RUN_V2_ON_5080.md
 #
 # Every stage is resumable. Thresholds may be changed between tune and report, never after report.
 
 param(
     [Parameter(Mandatory = $true)]
-    [ValidateSet("check", "calibrate", "tune", "confirm", "report", "t17", "parallel")]
+    [ValidateSet("check", "calibrate", "tune", "confirm", "report", "t17", "compare", "timing", "crisis", "parallel")]
     [string]$Stage
 )
 
@@ -74,6 +77,22 @@ switch ($Stage) {
     "t17" {
         Assert-CleanCode
         Invoke-Py scripts\run_fullcorpus.py --datasets t17 --dual-config configs/hybrid_revitls_v2_final.yaml --systems "ReviTLS (Dual-Scale)" --output outputs/v2/t17_v2_final.json
+    }
+    "compare" {
+        Assert-CleanCode
+        Invoke-Py scripts\run_chain_comparison.py --limit-cases 2 --output outputs/dry/chains_smoke.json --fresh
+        Invoke-Py scripts\run_chain_comparison.py --seed $ReportSeed --output outputs/v2/chains_s2.json
+    }
+    "timing" {
+        # Quality numbers come from "report"; this repeats the same runs on an idle machine for the seconds only.
+        Assert-CleanCode
+        Invoke-Heldout "timing" $ReportSeed "frozen"
+        Invoke-Heldout "timing" $ReportSeed "v2_final"
+        Invoke-Py scripts\compare_heldout.py outputs/v2/heldout_timing_frozen.json outputs/v2/heldout_timing_v2_final.json
+    }
+    "crisis" {
+        Assert-CleanCode
+        Invoke-Py scripts\run_fullcorpus.py --datasets crisis --dual-config configs/hybrid_revitls_v2_final.yaml --systems "ReviTLS (Dual-Scale)" --output outputs/v2/crisis_v2_final.json
     }
     "parallel" {
         Assert-CleanCode
