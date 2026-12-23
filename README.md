@@ -72,6 +72,7 @@ Aşağıdaki v3.1 koşusunun yerine geçer; v3.1'i çalıştırmaya gerek yok.
 ```powershell
 git fetch
 git checkout v4-hizli
+git pull
 powershell -ExecutionPolicy Bypass -File scripts\run_v4_5080.ps1 -Stage all
 git add outputs/v4
 git commit -m "results: v4 fast"
@@ -92,14 +93,20 @@ Süre tahmini (ölçülmedi): yaklaşık 1,5 saat. Yarıda kalırsa aynı komut 
 | | Date-F1 | Concat-R1 | Concat-R2 | Align-R1 | Align-R2 |
 |---|---|---|---|---|---|
 | T17, grafsız hızlı sürüm | 0,566 | 0,421 | 0,128 | 0,116 | 0,029 |
+| T17, aynısı günde 1 cümleyle | 0,566 | 0,350 | 0,102 | 0,086 | 0,020 |
 | T17, LLM-TLS (7B) | 0,487 | 0,369 | 0,109 | 0,099 | 0,022 |
 | Crisis, grafsız hızlı sürüm | 0,147 | 0,246 | 0,058 | 0,038 | 0,009 |
+| Crisis, aynısı günde 1 cümleyle | 0,147 | 0,196 | 0,045 | 0,033 | 0,008 |
 | Crisis, LLM-TLS (7B) | 0,120 | 0,236 | 0,057 | 0,040 | 0,010 |
 
 **Sonuçları okurken:**
 
 - Standart ölçütlerdeki kazanç gün ve cümle seçiminden gelir, graftan ya da Z3'ten değil. Gün saymak bilinen bir yöntemdir (DATEWISE ailesi); katkı olarak sunulmamalı. "Fast, no graph" satırı bu yüzden tabloda.
-- Hızlı sürüm gün başına iki cümle verir, LLM-TLS bir özet cümlesi. Tek cümleyle T17 Date-F1 aynıdır (0,566), Concat-R1 0,350'dir.
+- Hızlı sürüm gün başına iki cümle verir, LLM-TLS bir özet cümlesi. Tek cümleyle gün seçimi yine öndedir, metin ölçütleri LLM-TLS'in altına iner; "1 sentence" satırı bunun için tabloda.
+- LLM-TLS ve CHRONOS satırları bizim 7B yerel uyarlamalarımızdır. CHRONOS makalesinin tablosunda (72B model) LLM-TLS'in Date-F1'i T17'de 0,543, Crisis'te 0,326'dır. "LLM-TLS'i geçtik" değil, "aynı 7B düzeneğinde yerel LLM-TLS'i geçtik" denmeli.
+- **Başarı ölçütü (gerçek model koşusundan önce yazıldı).** Esas satır "Fast + Z3". `natural` için: (1) 15 düzeltmede hem "Fast, no graph"tan hem LLM-TLS (7B)'den fazla çözer, iki farkta da McNemar p < 0,05; (2) şüpheli 4 vaka çıkarılınca da fazla çözer; (3) grafsız sürüme göre en fazla 1 kontrol kaybeder. Z3 için aynı ölçüt ağırlıklı oylamaya karşı uygulanır. Hız için: T17 toplam süresi LLM-TLS'ten kısa. Tutmazsa "kanıtlanamadı" yazılır.
+- v4, v3'ün hızlandırılmışı değil, ayrı bir sistemdir: v3'ün 74/80 gibi sonuçları v4'ün süresiyle aynı satıra yazılamaz. `multisource` da farklı puanlanır (çizelge metni, eklenmiş yerel haberler).
+- `chains` puanlaması sıkılaştırıldı: yanlış gün metinde yazıyla duruyorsa vaka çözülmüş sayılmaz. Bu denetim v3'ün kayıtlı tarih sonuçlarını değiştirmiyor.
 - Gün puanlayıcısı T17'de sekiz seçenek görüldükten sonra seçildi (0,529-0,569 aralığı). Günde iki cümle, T17 ve Crisis sonuçları görüldükten sonra seçildi.
 - Bağ eşikleri 20261228 tohumunda ve `natural` vakalarında ayarlandı. `chains` ve `multisource` 20261229 tohumuyla koşulur; bu tohum hiç kullanılmadı, ama cümle kalıpları önceki tohumlarla aynıdır.
 - Kısa zincirlerde bir 14B çağrısı LLM-TLS'in tamamından uzun sürebilir; hız iddiası T17 ve Crisis içindir. `7B reader` satırı daha hızlı seçeneği ölçer.

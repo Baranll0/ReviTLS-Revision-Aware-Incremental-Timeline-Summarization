@@ -20,8 +20,8 @@ fast:
   sentences_per_day: 2
   articles_per_read: 100          # at most one model call per 100 articles (at least one per topic)
   figure_sim: 0.08
-  link_sim: 0.25
-  strong_sim: 0.35
+  link_sim: 0.2
+  strong_sim: 0.25
   copy_sim: 0.75
   links_per_sentence: 7
   reader: "verifier"              # 14B; "extractor" = 7B

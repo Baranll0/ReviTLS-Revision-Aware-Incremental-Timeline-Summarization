@@ -18,6 +18,7 @@ import json
 import re
 import sys
 import time
+from datetime import date
 from pathlib import Path
 from typing import Any, Callable
 
@@ -32,6 +33,7 @@ from revitls.config import load_config  # noqa: E402
 from revitls.evaluation.revision_metrics import _norm, _state_text  # noqa: E402
 from revitls.evaluation.run_meta import ensure_same_run, git_commit, switch_values  # noqa: E402
 from revitls.evaluation.stats import exact_mcnemar_p, holm_adjust, wilson_ci  # noqa: E402
+from revitls.fast.dates import explicit_dates  # noqa: E402
 from revitls.pipeline.runner import ReviTLSPipeline  # noqa: E402
 from revitls.revisions.heldout import PLACES, SITES, HeldoutSpec, generate_heldout_suite  # noqa: E402
 from revitls.schemas import Article, TimelineEntry  # noqa: E402
@@ -75,7 +77,9 @@ def score(timeline: list[TimelineEntry], case: Any) -> dict[str, bool]:
     if case.is_negative:
         return {"strict": has_expected, "lenient": has_expected}
     needs_fact = case.kind != "retraction"
-    mentions = [t for t in texts if stale and stale in t]
+    # A superseded day also counts when it is written out ("on 14 May 2036") under another entry date.
+    day = date.fromisoformat(stale) if re.fullmatch(r"\d{4}-\d\d-\d\d", stale) else None
+    mentions = [t for t, e in zip(texts, timeline) if (stale and stale in t) or (day and day in explicit_dates(e.summary, day))]
     asserts = [t for t in mentions if not (_DENIES.search(_UNCONFIRMED.sub(" ", t)) or (expected and expected in t))]
     ok = bool(texts) and (has_expected or not needs_fact)
     return {"strict": ok and not mentions, "lenient": ok and not asserts}

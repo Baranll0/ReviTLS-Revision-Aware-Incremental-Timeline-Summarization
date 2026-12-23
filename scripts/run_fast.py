@@ -38,6 +38,7 @@ from revitls.schemas import Article, TimelineEntry  # noqa: E402
 MAIN = "Fast + Z3"
 VARIANTS = {"Fast, no graph": None, MAIN: "z3", "Fast + weighted": "weighted", "Fast + latest": "latest", "Fast + majority": "majority"}
 SMALL = "Fast + Z3 (7B reader)"
+SHORT = "Fast, no graph, 1 sentence"  # as many sentences per day as LLM-TLS
 METRICS = ("date_f1", "concat_r1", "concat_r2", "ar1", "ar2")
 Case = tuple[str, bool, list[Article], int, Callable[[list[TimelineEntry]], dict[str, Any]]]
 
@@ -197,6 +198,15 @@ def main() -> None:
                 print(f"[{system}] {i}/{n} {case[0]} {base + read_s:.1f}s", flush=True)
         save()
 
+    if corpus and len(rows.get(SHORT, [])) != n:
+        rows.pop(SHORT, None)
+        one = cfg.model_copy(update={"fast": cfg.fast.model_copy(update={"sentences_per_day": 1})})
+        for case in cases:
+            t0 = time.perf_counter()
+            timeline, _ = FastReviTLS(one, None, None, use_graph=False).run_stream(case[2], case[3])
+            add(SHORT, case, timeline, time.perf_counter() - t0)
+        save()
+
     baselines: dict[str, Callable[[], Any]] = {
         "LLM-TLS (7B)": lambda: TopicLLMTLSBaseline(llm=llm_7b, embedder=embedder),
         "CHRONOS (7B)": lambda: ClosedDomainCHRONOSBaseline(llm=llm_7b, embedder=embedder),
@@ -217,7 +227,7 @@ def main() -> None:
         save()
         print(f"[{name}] done", flush=True)
 
-    ordered = {k: rows[k] for k in (*VARIANTS, SMALL, *baselines) if k in rows}
+    ordered = {k: rows[k] for k in (*VARIANTS, SMALL, SHORT, *baselines) if k in rows}
     print_corpus(args.suite, ordered) if corpus else print_cases(ordered)
     graphs = [r["diagnostics"]["graph"] for r in rows[MAIN]]
     read, unread = (sum(g.get(k, 0) for g in graphs) for k in ("groups", "groups_unread"))

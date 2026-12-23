@@ -8,6 +8,7 @@
 """
 
 import math
+import re
 import time
 from collections import Counter, defaultdict
 from copy import deepcopy
@@ -28,6 +29,32 @@ from revitls.pipeline.state_manager import EventStateManager
 from revitls.schemas import Article, EventState, EventStatus, ExtractedEvent, TimelineEntry
 
 
+# Nouns after a number that measure nothing an event report would correct: clock times, zones, durations.
+_NOT_A_MEASURE = re.compile(
+    r"(\d[\d,.:]*) ?(?=(?:am|pm|a\.m|p\.m|bst|gmt|edt|est|et|utc|cents?|percent|seconds?|minutes?|hours?|days?|weeks?|months?|years?|"
+    r"times?|updated|last|now|of|in|to|at|on|by|or|as|after|when|who)\b)", re.IGNORECASE)
+# "is due to visit" is a plan, not a cause.
+_DUE_TO_BE = re.compile(
+    r"\bdue to (?=(?:be|have|take|meet|start|begin|end|visit|arrive|appear|announce|report|make|give|speak|address|hold|go|leave|"
+    r"return|open|close|vote|travel|attend|join|release|run|play|face|sign|expire|discuss|present|reach|fly|testify|become)\b)", re.IGNORECASE)
+# "HOUSTON | Thu Jun 10, 2010 7:51 pm EDT HOUSTON (Reuters) - ": page furniture, not a claim about a day or a figure.
+_TIMESTAMP = re.compile(r"^.{0,90}?\b(?:19|20)\d\d ?,? \d{1,2}[:.]\d\d ?(?:[ap]m)? ?(?:E[DS]?T|BST|GMT)\b", re.IGNORECASE)
+_AGENCY = re.compile(r"^.{0,60}?(?:\(|-LRB- ?)(?:Reuters|AP|AFP|CNN)(?:\)| ?-RRB-) ?-+")
+_COMMENT = re.compile(r"\d{1,2}:\d\d ?[ap]m ?\||\| ?Reply\b", re.IGNORECASE)  # reader comments under web articles
+
+
+def _figures(text: str) -> str:
+    return _NOT_A_MEASURE.sub("", text)
+
+
+def _body(text: str) -> str:
+    return _AGENCY.sub("", _TIMESTAMP.sub("", text))
+
+
+def _causes(text: str) -> set[str]:
+    return cause_tokens(_DUE_TO_BE.sub("", text))
+
+
 # Imaginary documents without the word: keeps the shared words of a five-article stream from weighing nothing.
 _PRIOR_DOCS = 200
 
@@ -45,6 +72,7 @@ class _Unit:
     text: str
     day: date
     cued: bool  # correction wording in it, next to it, or in the title above it
+    corrects: bool  # correction wording in the sentence itself
     vector: dict[str, float]
 
     @property
@@ -106,13 +134,16 @@ class FastReviTLS:
         sents = split_sentences(s.article.content) or [s.article.title]
         around = " ".join(sents[max(0, s.position - 1): s.position + 2]) + (f" {s.article.title}" if s.position == 0 else "")
         low = around.lower()
-        return _Unit(s.article, s.position, s.text, day, bool(_CORRECTION.search(low) or _NEWS_CORRECTION.search(low)), self._vector(s.text))
+        return _Unit(s.article, s.position, s.text, day, bool(_CORRECTION.search(low) or _NEWS_CORRECTION.search(low)),
+                     bool(_CORRECTION.search(s.text.lower())), self._vector(s.text))
 
     def _units(self, articles: list[Article]) -> list[_Unit]:
         """Every sentence that carries a figure, a cause, a denial or correction wording."""
         out = []
         for a in articles:
             for i, text in enumerate(split_sentences(a.content) or [a.title]):
+                if _COMMENT.search(text):
+                    continue
                 low = text.lower()
                 if any(ch.isdigit() for ch in text) or _CORRECTION.search(low) or cause_tokens(text) or denies_occurrence(text):
                     days = resolve_dates(text, a.publish_date)
@@ -129,24 +160,26 @@ class FastReviTLS:
 
     def _conflict(self, old: _Unit, new: _Unit, sim: float) -> str | None:
         """Type of the conflict between an earlier and a later report, if any."""
-        if new.cued and has_measure_conflict(new.text, old.text):
+        old_text, new_text = _body(old.text), _body(new.text)
+        differs = has_measure_conflict(_figures(new_text), _figures(old_text))
+        if new.cued and differs:
             return "count"
         if sim < self.cfg.fast.link_sim:
             return None
         strong = sim >= self.cfg.fast.strong_sim
-        if denies_occurrence(old.text) != denies_occurrence(new.text):
+        if strong and denies_occurrence(old.text) != denies_occurrence(new.text):
             return "denial"
-        a, b = cause_tokens(old.text), cause_tokens(new.text)
+        a, b = _causes(old.text), _causes(new.text)
         if a and b and jaccard(a, b) < self.cfg.graph.same_text_jaccard:
             return "cause"
-        if (strong or abs((new.day - old.day).days) <= 1) and has_measure_conflict(new.text, old.text):
+        if (strong or abs((new.day - old.day).days) <= 1) and differs:
             return "count"
-        x, y = explicit_dates(old.text, old.article.publish_date), explicit_dates(new.text, new.article.publish_date)
+        x, y = explicit_dates(old_text, old.article.publish_date), explicit_dates(new_text, new.article.publish_date)
         if x and y and not x & y and min(abs((p - q).days) for p in x for q in y) <= 7:
             # Reports of neighbouring days differ in date anyway; a correction is written after the fact.
             if new.cued or (strong and (new.article.publish_date - new.day).days > 7):
                 return "date"
-        return "correction" if new.cued and not old.cued else None
+        return "correction" if strong and new.corrects else None
 
     def _file_copies(self, pool: dict[str, _Unit]) -> dict[str, str]:
         """Key of the first report each sentence repeats, so that a repeated claim stands or falls as one."""
@@ -176,6 +209,8 @@ class FastReviTLS:
         order = {u.key: (u.article.publish_date, u.article.article_id, u.position) for u in units}
         links: list[tuple[str, str, str, float, bool]] = []
         for v in self.visible:
+            if _COMMENT.search(v.text):
+                continue
             sims: dict[int, float] = defaultdict(float)
             for w, x in v.vector.items():
                 for i, y in postings[w]:
@@ -193,7 +228,7 @@ class FastReviTLS:
                     continue
                 kind = self._conflict(old, new, sim)
                 if kind:
-                    links.append((old.key, new.key, kind, sim, new.cued or kind == "denial"))
+                    links.append((old.key, new.key, kind, sim, new.cued and kind != "correction"))
                     self._found[kind] += 1
                     kept += 1
         used = {k for link in links for k in link[:2]} | set(self._votes)

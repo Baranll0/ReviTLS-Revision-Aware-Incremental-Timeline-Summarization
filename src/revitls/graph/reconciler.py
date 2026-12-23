@@ -365,7 +365,12 @@ class ClaimGraphReconciler:
             )
 
         live = [s for s in involved if s.status != EventStatus.RETRACTED]
-        stale = [s for s in live if any(mentions(s.canonical_summary, v) for v in stale_values) or s.event_date in wrong_days]
+        stale = [
+            s for s in live
+            if any(mentions(s.canonical_summary, v) for v in stale_values)
+            or s.event_date in wrong_days
+            or (day and wrong_days & explicit_dates(s.canonical_summary, day))
+        ]
         if not stale and any(clean(s.canonical_summary) for s in live):
             return "consistent"
         winners = [c for c in problem if c.id in solution.claims and all(c.values.get(a) == v for a, v in accepted.items())

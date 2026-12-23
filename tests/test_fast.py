@@ -98,6 +98,27 @@ def test_date_is_corrected() -> None:
     assert [e.event_date for e in timeline] == [date(2011, 3, 11)]
 
 
+def test_wrong_day_left_in_the_text_is_repaired_and_never_scored_as_solved() -> None:
+    pytest.importorskip("z3")
+    from types import SimpleNamespace
+
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+    from run_chain_comparison import score
+
+    # The wrong day precedes the first article, so the sentence is filed under its publication day.
+    articles = [_article(1, 11, "The transport ministry held its safety review at the Marden warehouse on 9 March 2011."),
+                _article(2, 21, "Correction: the safety review at the Marden warehouse took place on 11 March 2011, not 9 March 2011.")]
+    records = {"Correction": {"date": "2011-03-11", "corrects": [0], "statement": "The safety review took place at the warehouse."},
+               "held its": {"date": "2011-03-09"}}
+    case = SimpleNamespace(is_negative=False, kind="revision", stale_fact_substring="2011-03-09", expected_final_fact="2011-03-11", revision_type="DATE_CORRECTION")
+    before, after = _run(articles, records, None)[0], _run(articles, records)[0]
+    assert "on 9 March" in " ".join(e.summary for e in before) and "on 9 March" not in " ".join(e.summary for e in after)
+    assert not score(before, case)["strict"] and score(after, case)["strict"]
+
+
 def test_reads_are_capped_by_the_number_of_articles() -> None:
     names = ("Alder", "Birch", "Cedar", "Dorne")
     arts, k = [], 0

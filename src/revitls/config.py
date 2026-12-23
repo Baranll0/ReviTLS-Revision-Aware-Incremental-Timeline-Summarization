@@ -107,8 +107,8 @@ class FastConfig(BaseModel):
     articles_per_read: int = Field(default=100, ge=1)
     # tf-idf cosines between two sentences, numbers excluded.
     figure_sim: float = 0.08  # figures for the same noun, the later report worded as a correction
-    link_sim: float = 0.25  # any other conflict
-    strong_sim: float = 0.35  # figures or dates of reports that carry no correction wording
+    link_sim: float = 0.2  # any other conflict
+    strong_sim: float = 0.25  # figures or dates of reports that carry no correction wording
     copy_sim: float = 0.75  # the same report repeated
     links_per_sentence: int = Field(default=7, ge=1)
     reader: Literal["verifier", "extractor"] = "verifier"  # 14B or 7B
