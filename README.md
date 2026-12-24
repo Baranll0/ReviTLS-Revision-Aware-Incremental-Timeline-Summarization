@@ -82,6 +82,8 @@ Tahmin (ölçülmedi): yaklaşık 5 saat; bunun 4 saati LLM-TLS'in `entities` ve
 > **Koşu Notu (24.12.2026 — 5080):** `check`, `smoke`, `natural2`, `chains`, `multisource`, `natural` ve `t17` aşamaları tamamlandı ve `outputs/v42/` içine kaydedildi. `entities` aşaması (`powershell -ExecutionPolicy Bypass -File scripts/run_v42_5080.ps1 -Stage entities`) `ENTITIES: 45 topics in data\raw\entities` çıktısından sonra şu hatayla (`exit code 1`) durdu:
 > `data/processed/entities has 0 of 45 topics. Run scripts/download_entities.py and prepare_datasets.py.`
 > `crisis` aşaması da kullanıcı isteğiyle durduruldu; düzeltme sonrası `entities` ve `crisis` yeniden çalıştırılacak.
+>
+> **Düzeltme (24.12.2026):** haberleri dönüştürme adımını artık `run_fast.py` kendisi yapıyor; ayrı adım kaldırıldı. Aynı adım geliştirme bilgisayarında hatasız çalıştığı için 5080'de neden boş kaldığı bilinmiyor. Yapılacak: `git pull`, sonra `-Stage entities`, sonra `-Stage crisis`. Biten aşamaları yeniden koşmayın.
 
 **Crisis hatası: önceki bütün Crisis kalite sayıları geçersiz.** Crisis'in 36 referans çizelgesinin 14'ü boştu. Kod bunları da sayıyordu: her sistem bu 14'ünden 0 alıyor, çizelge uzunluğu da kısa hesaplanıyordu (Suriye'de 26 yerine 13 gün). Hata bütün sistemleri aynı biçimde etkiledi; T17'de boş referans yok. Boşlar artık atlanıyor, kalan 22 yayınlardaki sayıyla aynı. `crisis` aşaması LLM-TLS ve CHRONOS'u da yeniden koşar. Bu README'deki ve makaledeki eski Crisis satırları yeni sonuç gelene kadar kullanılmamalı.
 

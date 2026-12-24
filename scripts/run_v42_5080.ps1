@@ -23,9 +23,9 @@ function Invoke-Py {
 }
 
 function Get-Entities {
-    if (@(Get-ChildItem data\processed\entities\*.jsonl -ErrorAction SilentlyContinue).Count -eq 45) { return }
+    # run_fast.py converts the raw files itself. Files already downloaded are kept.
+    if (@(Get-ChildItem data\raw\entities\*\articles.preprocessed.jsonl.gz -ErrorAction SilentlyContinue).Count -eq 45) { return }
     Invoke-Py scripts\download_entities.py
-    Invoke-Py scripts\prepare_datasets.py --source data/raw/entities --output data/processed/entities
 }
 
 function Invoke-Stage([string]$Name) {

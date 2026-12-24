@@ -84,10 +84,20 @@ def load_cases(suite: str, seed: int) -> list[Case]:
     from run_fullcorpus import filter_articles_by_timespan, load_articles, load_reference_timelines, score_timeline
 
     out = []
-    files = sorted(Path("data/processed", suite).glob("*.jsonl"))
+    folder = Path("data/processed", suite)
+    files = sorted(folder.glob("*.jsonl"))
     if suite == "entities":
         if len(files) != 45:
-            raise SystemExit(f"data/processed/entities has {len(files)} of 45 topics. Run scripts/download_entities.py and prepare_datasets.py.")
+            from prepare_datasets import convert_dataset_root
+
+            raw = Path("data/raw/entities")
+            if not raw.is_dir():
+                raise SystemExit(f"{raw.resolve()} does not exist. Run scripts/download_entities.py.")
+            print(f"Converting {raw.resolve()} -> {folder.resolve()}", flush=True)
+            made = convert_dataset_root(raw, folder)
+            files = sorted(folder.glob("*.jsonl"))
+            if len(files) != 45:
+                raise SystemExit(f"{folder.resolve()} has {len(files)} of 45 topics after converting {len(made)}: {sorted(made)[:5]} ...")
         files = files[1::4]
     for f in sorted(files, key=lambda f: f.stat().st_size):
         refs = load_reference_timelines(Path("data/raw", suite, f.stem, "timelines.jsonl"))
