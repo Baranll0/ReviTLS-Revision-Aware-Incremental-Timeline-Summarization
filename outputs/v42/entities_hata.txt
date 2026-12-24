@@ -1,0 +1,29 @@
+=== entities  10:49
+W1224 10:49:47.714000 39024 Lib\site-packages\torch\distributed\elastic\multiprocessing\redirects.py:29] NOTE: Redirects are currently not supported in Windows or MacOs.
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights:  30%|██▉       | 59/199 [00:00<00:00, 580.01it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 1046.88it/s]
+Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF_TOKEN to enable higher rate limits and faster downloads.
+Traceback (most recent call last):
+  File "C:\Users\muhsin\OneDrive\Desktop\Baran-Proje\ReviTLS-Revision-Aware-Incremental-Timeline-Summarization\scripts\run_fast.py", line 278, in <module>
+    main()
+  File "C:\Users\muhsin\OneDrive\Desktop\Baran-Proje\ReviTLS-Revision-Aware-Incremental-Timeline-Summarization\scripts\run_fast.py", line 178, in main
+    cases = load_cases(args.suite, args.seed)[: args.limit or None]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "C:\Users\muhsin\OneDrive\Desktop\Baran-Proje\ReviTLS-Revision-Aware-Incremental-Timeline-Summarization\scripts\run_fast.py", line 91, in load_cases
+    from prepare_datasets import convert_dataset_root
+  File "<frozen importlib._bootstrap>", line 1360, in _find_and_load
+  File "<frozen importlib._bootstrap>", line 1331, in _find_and_load_unlocked
+  File "<frozen importlib._bootstrap>", line 935, in _load_unlocked
+  File "<frozen importlib._bootstrap_external>", line 995, in exec_module
+  File "<frozen importlib._bootstrap_external>", line 1132, in get_code
+  File "<frozen importlib._bootstrap_external>", line 1191, in get_data
+OSError: [Errno 22] Invalid argument
+Stopped with exit code 1: python scripts\run_fast.py --suite entities --config configs/revitls_fast_v42.yaml --seed 202
+61230 --output outputs/v42/entities.json --reference-sentences
+At C:\Users\muhsin\OneDrive\Desktop\Baran-Proje\ReviTLS-Revision-Aware-Incremental-Timeline-Summarization\scripts\run_v
+42_5080.ps1:22 char:32
++ ... DE -ne 0) { throw "Stopped with exit code ${LASTEXITCODE}: python $ar ...
++                 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : OperationStopped: (Stopped with ex...rence-sentences:String) [], RuntimeException
+    + FullyQualifiedErrorId : Stopped with exit code 1: python scripts\run_fast.py --suite entities --config configs/r 
+   evitls_fast_v42.yaml --seed 20261230 --output outputs/v42/entities.json --reference-sentences
+ 
