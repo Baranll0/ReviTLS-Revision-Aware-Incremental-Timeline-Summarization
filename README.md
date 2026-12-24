@@ -79,6 +79,10 @@ git push
 
 Tahmin (ölçülmedi): yaklaşık 5 saat; bunun 4 saati LLM-TLS'in `entities` ve `crisis` koşularıdır. Yarıda kalırsa aynı komut biten konuları atlar. ENTITIES haberleri (0,5 GB) ilk seferde kendiliğinden iner. Koşu durursa ayar ya da kod değiştirmeyin, `outputs/v42` klasörünü gönderin. `natural2` yalnızca bir kez koşulur (`docs/NATURAL2_PROTOCOL.md`).
 
+> **Koşu Notu (24.12.2026 — 5080):** `check`, `smoke`, `natural2`, `chains`, `multisource`, `natural` ve `t17` aşamaları tamamlandı ve `outputs/v42/` içine kaydedildi. `entities` aşaması (`powershell -ExecutionPolicy Bypass -File scripts/run_v42_5080.ps1 -Stage entities`) `ENTITIES: 45 topics in data\raw\entities` çıktısından sonra şu hatayla (`exit code 1`) durdu:
+> `data/processed/entities has 0 of 45 topics. Run scripts/download_entities.py and prepare_datasets.py.`
+> `crisis` aşaması da kullanıcı isteğiyle durduruldu; düzeltme sonrası `entities` ve `crisis` yeniden çalıştırılacak.
+
 **Crisis hatası: önceki bütün Crisis kalite sayıları geçersiz.** Crisis'in 36 referans çizelgesinin 14'ü boştu. Kod bunları da sayıyordu: her sistem bu 14'ünden 0 alıyor, çizelge uzunluğu da kısa hesaplanıyordu (Suriye'de 26 yerine 13 gün). Hata bütün sistemleri aynı biçimde etkiledi; T17'de boş referans yok. Boşlar artık atlanıyor, kalan 22 yayınlardaki sayıyla aynı. `crisis` aşaması LLM-TLS ve CHRONOS'u da yeniden koşar. Bu README'deki ve makaledeki eski Crisis satırları yeni sonuç gelene kadar kullanılmamalı.
 
 **v4.2 = v4.1 + yeni gün puanı.** Bir gün, haftalar sonra yeniden anılıyorsa öne çıkar; aynı yoğun dönemin komşu günleri birbirinin puanını düşürür. Uzun derlemlerde haberin başındaki cümlelere küçük bir öncelik verilir. Grafa ve Z3'e dokunulmadı; `natural`, `chains` ve `multisource` testlerinde v4.1 ile aynı sayıda vaka çözer.
