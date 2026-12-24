@@ -88,7 +88,7 @@ def load_cases(suite: str, seed: int) -> list[Case]:
     files = sorted(folder.glob("*.jsonl"))
     if suite == "entities":
         if len(files) != 45:
-            from prepare_datasets import convert_dataset_root
+            from revitls.news_tls import convert_dataset_root
 
             raw = Path("data/raw/entities")
             if not raw.is_dir():
